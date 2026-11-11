@@ -4,13 +4,21 @@ import { fileURLToPath } from "node:url";
 import { ApiError } from "./errors.js";
 import { createStore, checklistProgress, checklistTargetDate } from "./store.js";
 import { addDays, nowWib } from "./clock.js";
+import { accounts, TOKENS } from "./demo-tokens.js";
 
 const SPEC = fileURLToPath(new URL("../openapi.yaml", import.meta.url));
-const STATUS_ORDER = [null, "siap_ditutup", "disetujui", "diserahterimakan", "ditutup"];
+const STATUS_ORDER = [null, "ready_to_close", "approved", "handed_over", "closed"];
 
-export function createApp({ sources, store = createStore(), clock = nowWib }) {
+export function createApp({ sources, store = createStore(), clock = nowWib, sourceInfo = [{ name: "F-1", mode: "mock" }, { name: "D-1", mode: "mock" }, { name: "E-5", mode: "mock" }] }) {
   const app = express();
   app.use(express.json());
+
+  // Tampilan web (berkas statis di folder public/), dilayani sebelum validator kontrak karena bukan bagian dari API.
+  // Daftar pengguna contoh untuk tampilan lokal (bukan bagian kontrak API). Dihapus saat F-1 nyata dipakai.
+  app.get("/demo/users", (req, res) => res.json(accounts.map((a) => ({ label: a.label, name: a.name, roleCode: a.roleCode, position: a.position, token: TOKENS[a.alias] }))));
+  // Mode sumber data (mock atau nyata) untuk panel di tampilan web.
+  app.get("/demo/sources", (req, res) => res.json(sourceInfo));
+  app.use(express.static(fileURLToPath(new URL("../public", import.meta.url))));
 
   // Request dan respons divalidasi terhadap openapi.yaml: bila tidak cocok kontrak, respons ditolak (500).
   app.use(OpenApiValidator.middleware({ apiSpec: SPEC, validateRequests: true, validateResponses: true, validateSecurity: false }));
@@ -25,12 +33,15 @@ export function createApp({ sources, store = createStore(), clock = nowWib }) {
       const identity = await sources.f1.validate(authorization);
       if (!identity) throw new ApiError(401, "UNAUTHORIZED", "Token tidak ada atau tidak sah");
       const { projectId } = req.params;
-      const project = await sources.d1.getProject(projectId);
+      const project = await sources.d1.getProject(projectId, authorization);
       if (!project) throw new ApiError(404, "PROJECT_NOT_FOUND", `Proyek dengan projectId ${projectId} tidak ditemukan`);
-      // Pemetaan employeeId (F-2) ke userId (F-1) belum diputuskan; sementara F-1 mock menyertakan employeeId.
-      if (!identity.roles.includes("PM") || identity.employeeId !== project.pmEmployeeId) {
+      // employeeId dari F-1 (API-F1-01) dicocokkan dengan pmEmployeeId dari D-1. Keduanya dibandingkan sebagai teks biasa
+      // karena format employeeId belum seragam antarkelompok (F-1: UUID v7; dokumen D-1 13 Okt: SDM-xxxx).
+      if (identity.status !== "active") throw new ApiError(403, "FORBIDDEN", "Akun tidak aktif");
+      if (identity.roleCode !== "PM" || identity.employeeId !== project.pmEmployeeId) {
         throw new ApiError(403, "FORBIDDEN", "Pengguna bukan PM proyek ini");
       }
+      req.project = project;
       req.authorization = authorization;
       req.identity = identity;
       next();
@@ -91,6 +102,22 @@ export function createApp({ sources, store = createStore(), clock = nowWib }) {
     });
   }));
 
+  // API-K03-05 createClosure
+  router.post("/projects/:projectId/closure", guard, handle(async (req, res) => {
+    const { projectId } = req.params;
+    const existing = store.getClosure(projectId);
+    if (existing) throw new ApiError(409, "CLOSURE_ALREADY_EXISTS", `Closure untuk proyek ${projectId} sudah ada (${existing.closureId})`);
+    // Tanggal kontrak selesai: dari request; bila kosong, targetEndDate D-1 (sementara, sumber nyata: D-2).
+    const contractEndDate = req.body?.contractEndDate ?? req.project.targetEndDate;
+    if (contractEndDate < req.project.startDate) {
+      throw new ApiError(400, "VALIDATION_ERROR", "Isi request tidak valid", [
+        { field: "contractEndDate", reason: `Tidak boleh sebelum startDate proyek (${req.project.startDate})` },
+      ]);
+    }
+    const created = store.createClosure(projectId, contractEndDate, clock());
+    res.status(201).json(closureView(created, true));
+  }));
+
   // API-K03-02 getClosure
   router.get("/projects/:projectId/closure", guard, handle(async (req, res) => {
     const closure = getClosureOr404(req.params.projectId);
@@ -102,7 +129,7 @@ export function createApp({ sources, store = createStore(), clock = nowWib }) {
     const closure = getClosureOr404(req.params.projectId);
     const item = closure.checklist.find((i) => i.itemCode === req.params.itemCode);
     if (!item) throw new ApiError(404, "CHECKLIST_ITEM_NOT_FOUND", `Item checklist ${req.params.itemCode} tidak dikenal`);
-    if (closure.status === "ditutup") throw new ApiError(409, "CLOSURE_ALREADY_CLOSED", "Closure sudah berstatus ditutup; checklist tidak dapat diubah");
+    if (closure.status === "closed") throw new ApiError(409, "CLOSURE_ALREADY_CLOSED", "Closure sudah berstatus closed; checklist tidak dapat diubah");
     const { done, uatResult } = req.body;
     if (item.category === "uat_approval" && !uatResult) {
       throw new ApiError(400, "VALIDATION_ERROR", "Isi request tidak valid", [{ field: "uatResult", reason: "Wajib diisi untuk item UAT" }]);
@@ -112,6 +139,7 @@ export function createApp({ sources, store = createStore(), clock = nowWib }) {
     item.doneAt = done ? now : null;
     if (item.category === "uat_approval") closure.uatStatus = uatResult; // UAT disetujui klien secara offline, dicatat manual oleh PM
     closure.updatedAt = now;
+    store.save(closure);
     res.json({
       itemCode: item.itemCode,
       category: item.category,
@@ -119,7 +147,7 @@ export function createApp({ sources, store = createStore(), clock = nowWib }) {
       doneAt: item.doneAt,
       uatResult: item.category === "uat_approval" ? uatResult : null,
       checklistProgress: checklistProgress(closure),
-      updatedBy: req.identity.userId,
+      updatedBy: req.identity.accountId,
       updatedAt: now,
     });
   }));
@@ -142,27 +170,28 @@ export function createApp({ sources, store = createStore(), clock = nowWib }) {
     if (STATUS_ORDER.indexOf(targetStatus) !== STATUS_ORDER.indexOf(closure.status) + 1) {
       throw new ApiError(409, "INVALID_STATUS_TRANSITION", `Status ${closure.status ?? "belum ada"} tidak dapat langsung menjadi ${targetStatus}`);
     }
-    if (targetStatus === "siap_ditutup") {
+    if (targetStatus === "ready_to_close") {
       const undone = closure.checklist.filter((i) => !i.done).map((i) => i.itemCode);
       if (undone.length > 0) {
         throw new ApiError(409, "CHECKLIST_INCOMPLETE", `Checklist closing belum lengkap: ${undone.length} item belum selesai`, [
           { field: "checklist", reason: `Item belum selesai: ${undone.join(", ")}` },
         ]);
       }
-      if (closure.uatStatus !== "disetujui") throw new ApiError(409, "UAT_NOT_APPROVED", "UAT belum disetujui klien");
+      if (closure.uatStatus !== "approved") throw new ApiError(409, "UAT_NOT_APPROVED", "UAT belum disetujui klien");
     }
-    if (targetStatus === "diserahterimakan" && !handoverDate) {
+    if (targetStatus === "handed_over" && !handoverDate) {
       throw new ApiError(400, "VALIDATION_ERROR", "Isi request tidak valid", [
-        { field: "handoverDate", reason: "Wajib diisi bila targetStatus = diserahterimakan" },
+        { field: "handoverDate", reason: "Wajib diisi bila targetStatus = handed_over" },
       ]);
     }
 
     const now = clock();
-    closure.lastChange = { previousStatus: closure.status, changedBy: req.identity.userId, changedAt: now };
+    closure.lastChange = { previousStatus: closure.status, changedBy: req.identity.accountId, changedAt: now };
     closure.status = targetStatus;
-    if (targetStatus === "diserahterimakan") closure.handoverDate = handoverDate;
-    if (targetStatus === "ditutup") closure.closedAt = now;
+    if (targetStatus === "handed_over") closure.handoverDate = handoverDate;
+    if (targetStatus === "closed") closure.closedAt = now;
     closure.updatedAt = now;
+    store.save(closure);
     res.json(view(closure));
   }));
 

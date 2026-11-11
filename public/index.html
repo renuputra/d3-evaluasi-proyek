@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pelaporan dan Penutupan Proyek D-3</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="side-brand">
+      <div class="mark" aria-hidden="true">D3</div>
+      <div><strong>Anaheim Nimbus Universal</strong><span>ERP modul D-3</span></div>
+    </div>
+
+    <nav class="side-nav" aria-label="Menu modul D-3">
+      <p class="side-title">Menu modul D-3</p>
+      <button class="nav" data-view="dashboard" aria-current="page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dasbor proyek
+      </button>
+      <button class="nav" data-view="closure">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>
+        Penutupan proyek
+      </button>
+      <button class="nav" data-view="report">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg>
+        Laporan bulanan
+      </button>
+    </nav>
+
+    <div class="side-fill"></div>
+
+    <section class="sources" aria-label="Sumber data">
+      <h2>Sumber data</h2>
+      <ul id="sources"></ul>
+      <p>Data fiktif untuk demo lokal.</p>
+    </section>
+
+    <section class="account" aria-label="Akun">
+      <div class="who">
+        <div class="avatar" id="avatar" aria-hidden="true">?</div>
+        <div class="who-text"><strong id="who-name">Belum masuk</strong><span id="who-role">Pilih akun di bawah</span></div>
+        <button class="icon-btn" id="logout" type="button" title="Keluar" aria-label="Keluar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></svg>
+        </button>
+      </div>
+      <label>Ganti akun
+        <select id="user"></select>
+      </label>
+    </section>
+  </aside>
+
+  <div class="content">
+    <header class="crumbs"><nav id="crumbs" aria-label="Lokasi"></nav></header>
+
+    <main>
+      <div id="banner" class="banner" role="alert" hidden></div>
+
+      <section id="view-dashboard" aria-labelledby="dash-title">
+        <div class="page-head">
+          <div>
+            <h1 id="dash-title">Pelaporan dan penutupan proyek</h1>
+            <p>Pantau checklist closing dan status penutupan setiap proyek. Hanya PM proyek yang bisa mengubahnya.</p>
+          </div>
+          <button class="btn" id="refresh" type="button">Muat ulang</button>
+        </div>
+
+        <div class="cards" id="cards"></div>
+
+        <div class="panel table-panel">
+          <div class="table-head">
+            <h2>Daftar proyek <span class="count" id="count">0 proyek</span></h2>
+          </div>
+          <div class="filters">
+            <label class="search"><span class="sr">Cari proyek</span>
+              <input id="search" type="search" placeholder="Cari kode atau nama proyek" autocomplete="off">
+            </label>
+            <label><span class="sr">Filter status</span>
+              <select id="status-filter">
+                <option value="">Semua status</option>
+                <option value="none">Belum dibuat</option>
+                <option value="running">Checklist berjalan</option>
+                <option value="closing">Proses penutupan</option>
+                <option value="closed">Ditutup</option>
+                <option value="error">Tidak bisa dimuat</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Kode proyek</th><th>Nama proyek</th><th>Status penutupan</th><th>Checklist</th><th>Kontrak berakhir</th><th><span class="sr">Aksi</span></th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-detail" hidden>
+        <div class="page-head">
+          <div>
+            <button class="back" id="back" type="button">&larr; Dasbor proyek</button>
+            <h1 id="detail-title">Penutupan proyek</h1>
+            <p id="detail-sub"></p>
+          </div>
+          <label class="proj-pick">Proyek
+            <select id="project"></select>
+          </label>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Bagian halaman">
+          <button role="tab" id="tab-closure" aria-selected="true" aria-controls="panel-closure">Penutupan</button>
+          <button role="tab" id="tab-report" aria-selected="false" aria-controls="panel-report">Laporan bulanan</button>
+        </div>
+        <section id="panel-closure" role="tabpanel" aria-labelledby="tab-closure"></section>
+        <section id="panel-report" role="tabpanel" aria-labelledby="tab-report" hidden></section>
+      </section>
+
+      <details class="log" id="log-box">
+        <summary>Log permintaan API <span id="log-count">(0)</span></summary>
+        <ol id="log"></ol>
+      </details>
+    </main>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

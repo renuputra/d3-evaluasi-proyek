@@ -1,18 +1,50 @@
 [
   {
     "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234567",
-    "canonicalCode": "PRJ-2026-014",
+    "canonicalCode": "202601",
     "projectName": "Proyek ERP Contoh A",
+    "clientId": "PTCONTOHA",
     "clientName": "Klien Contoh A",
+    "amEmployeeId": "01929b4a-5f14-7e64-b188-7d9f5a0b4c24",
+    "pmEmployeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+    "startDate": "2026-10-15",
+    "targetEndDate": "2027-04-15",
+    "documentsComplete": true,
+    "poReceived": true,
     "status": "REGISTERED",
-    "pmEmployeeId": "EMP-0042"
+    "createdAt": "2026-10-13T09:00:00+07:00",
+    "updatedAt": "2026-10-13T11:30:00+07:00"
   },
   {
     "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234568",
-    "canonicalCode": "PRJ-2026-015",
+    "canonicalCode": "202602",
     "projectName": "Proyek ERP Contoh B",
+    "clientId": "PTCONTOHB",
     "clientName": "Klien Contoh B",
+    "amEmployeeId": "01929b4a-5f14-7e64-b188-7d9f5a0b4c24",
+    "pmEmployeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+    "startDate": "2026-10-20",
+    "targetEndDate": "2027-05-20",
+    "documentsComplete": true,
+    "poReceived": false,
     "status": "REGISTERED",
-    "pmEmployeeId": "EMP-0042"
+    "createdAt": "2026-10-14T09:00:00+07:00",
+    "updatedAt": "2026-10-14T10:00:00+07:00"
+  },
+  {
+    "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234569",
+    "canonicalCode": "202603",
+    "projectName": "Proyek ERP Contoh C",
+    "clientId": "PTCONTOHC",
+    "clientName": "Klien Contoh C",
+    "amEmployeeId": "01929b4a-5f14-7e64-b188-7d9f5a0b4c24",
+    "pmEmployeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+    "startDate": "2026-10-25",
+    "targetEndDate": "2027-05-31",
+    "documentsComplete": true,
+    "poReceived": true,
+    "status": "REGISTERED",
+    "createdAt": "2026-10-15T09:00:00+07:00",
+    "updatedAt": "2026-10-15T10:00:00+07:00"
   }
 ]

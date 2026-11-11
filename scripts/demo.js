@@ -2,12 +2,13 @@
 // lalu beberapa kasus gagal/ditolak. Jalankan setelah `npm start`:  npm run demo
 // Hasil ditulis ke demo-output/hasil-demo.md dan demo-output/hasil-demo.json (bukti untuk laporan).
 import { mkdirSync, writeFileSync } from "node:fs";
+import { tokenOf } from "../src/demo-tokens.js";
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3003/api/v1";
 const A = "01924b1e-7f32-7a81-9b12-45e8a1234567"; // proyek untuk alur berhasil
 const B = "01924b1e-7f32-7a81-9b12-45e8a1234568"; // proyek untuk kasus gagal (checklist belum lengkap)
 const UNKNOWN = "01924b1e-7f32-7a81-9b12-45e8a9999999";
-const PM = "token-contoh-pm";
+const PM = tokenOf("token-contoh-pm");
 
 const calls = []; // log lengkap request dan respons
 async function call(method, path, { token, body } = {}) {
@@ -17,7 +18,7 @@ async function call(method, path, { token, body } = {}) {
     body: body && JSON.stringify(body),
   });
   const json = await res.json().catch(() => null);
-  calls.push({ request: `${method} ${path}`, token: token ?? null, body: body ?? null, status: res.status, response: json });
+  calls.push({ request: `${method} ${path}`, token: token ? "(token contoh)" : null, body: body ?? null, status: res.status, response: json });
   return { status: res.status, json };
 }
 
@@ -42,8 +43,8 @@ try {
     process.exit(2);
   }
   step("berhasil", "PM membuka closure proyek (GET .../closure)",
-    "200; status null; checklistProgress 0; uatStatus belum_diajukan; checklistTargetDate 2026-12-08 (H-7)", r,
-    r.status === 200 && r.json.checklistTargetDate === "2026-12-08" && r.json.uatStatus === "belum_diajukan",
+    "200; status null; checklistProgress 0; uatStatus not_submitted; checklistTargetDate 2026-12-08 (H-7)", r,
+    r.status === 200 && r.json.checklistTargetDate === "2026-12-08" && r.json.uatStatus === "not_submitted",
     `HTTP ${r.status}; status=${r.json.status}; progress=${r.json.checklistProgress}; uatStatus=${r.json.uatStatus}; target checklist=${r.json.checklistTargetDate}`);
 
   let last;
@@ -54,12 +55,12 @@ try {
     "200 setiap item; checklistProgress akhir 80", last, last.status === 200 && last.json.checklistProgress === 80,
     `HTTP ${last.status}; progress=${last.json.checklistProgress}`);
 
-  r = await call("PATCH", `/projects/${A}/closure/checklist/UAT-01`, { token: PM, body: { done: true, uatResult: "disetujui", evidenceNote: "Persetujuan UAT diterima dari klien (offline)" } });
-  step("berhasil", "PM mencatat UAT disetujui klien (PATCH .../checklist/UAT-01, uatResult=disetujui)",
-    "200; uatResult disetujui; checklistProgress 100", r, r.status === 200 && r.json.uatResult === "disetujui" && r.json.checklistProgress === 100,
+  r = await call("PATCH", `/projects/${A}/closure/checklist/UAT-01`, { token: PM, body: { done: true, uatResult: "approved", evidenceNote: "Persetujuan UAT diterima dari klien (offline)" } });
+  step("berhasil", "PM mencatat UAT disetujui klien (PATCH .../checklist/UAT-01, uatResult=approved)",
+    "200; uatResult approved; checklistProgress 100", r, r.status === 200 && r.json.uatResult === "approved" && r.json.checklistProgress === 100,
     `HTTP ${r.status}; uatResult=${r.json.uatResult}; progress=${r.json.checklistProgress}`);
 
-  const alur = [["siap_ditutup", {}], ["disetujui", {}], ["diserahterimakan", { handoverDate: "2026-10-28" }], ["ditutup", {}]];
+  const alur = [["ready_to_close", {}], ["approved", {}], ["handed_over", { handoverDate: "2026-10-28" }], ["closed", {}]];
   let prev = null;
   for (const [target, extra] of alur) {
     r = await call("PATCH", `/projects/${A}/closure/status`, { token: PM, body: { targetStatus: target, ...extra } });
@@ -72,24 +73,24 @@ try {
 
   r = await call("GET", `/projects/${A}/closure`, { token: PM });
   step("berhasil", "PM memeriksa hasil akhir (GET .../closure)",
-    "status ditutup; closedAt terisi; handoverDate 2026-10-28; checklistProgress 100", r,
-    r.json.status === "ditutup" && r.json.closedAt && r.json.handoverDate === "2026-10-28" && r.json.checklistProgress === 100,
+    "status closed; closedAt terisi; handoverDate 2026-10-28; checklistProgress 100", r,
+    r.json.status === "closed" && r.json.closedAt && r.json.handoverDate === "2026-10-28" && r.json.checklistProgress === 100,
     `status=${r.json.status}; closedAt=${r.json.closedAt}; handoverDate=${r.json.handoverDate}; progress=${r.json.checklistProgress}`);
 
   // ---------- Kasus gagal atau ditolak ----------
-  r = await call("PATCH", `/projects/${B}/closure/status`, { token: PM, body: { targetStatus: "siap_ditutup" } });
+  r = await call("PATCH", `/projects/${B}/closure/status`, { token: PM, body: { targetStatus: "ready_to_close" } });
   const after = await call("GET", `/projects/${B}/closure`, { token: PM });
-  step("gagal", `Proyek B: PM meminta siap_ditutup saat checklist belum lengkap (UAT-01, HND-01 belum selesai)`,
+  step("gagal", `Proyek B: PM meminta ready_to_close saat checklist belum lengkap (UAT-01, HND-01 belum selesai)`,
     "409 CHECKLIST_INCOMPLETE; status closure tetap null dan progress tetap 60", r,
     r.status === 409 && r.json.code === "CHECKLIST_INCOMPLETE" && after.json.status === null && after.json.checklistProgress === 60,
     `HTTP ${r.status}; code=${r.json.code}; detail="${r.json.details?.[0]?.reason}"; setelah itu status=${after.json.status}, progress=${after.json.checklistProgress}`);
 
-  r = await call("PATCH", `/projects/${A}/closure/status`, { token: PM, body: { targetStatus: "disetujui" } });
-  step("gagal", "Proyek A (sudah ditutup): PM mencoba mengembalikan status ke disetujui",
+  r = await call("PATCH", `/projects/${A}/closure/status`, { token: PM, body: { targetStatus: "approved" } });
+  step("gagal", "Proyek A (sudah ditutup): PM mencoba mengembalikan status ke approved",
     "409 INVALID_STATUS_TRANSITION", r, r.status === 409 && r.json.code === "INVALID_STATUS_TRANSITION",
     `HTTP ${r.status}; code=${r.json.code}; message="${r.json.message}"`);
 
-  r = await call("GET", `/projects/${A}/closure`, { token: "token-contoh-pm-lain" });
+  r = await call("GET", `/projects/${A}/closure`, { token: tokenOf("token-contoh-pm-lain") });
   step("gagal", "PM proyek lain (token-contoh-pm-lain) membuka closure proyek A", "403 FORBIDDEN", r,
     r.status === 403 && r.json.code === "FORBIDDEN", `HTTP ${r.status}; code=${r.json.code}`);
 

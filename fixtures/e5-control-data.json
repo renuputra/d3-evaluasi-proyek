@@ -1,9 +1,44 @@
 {
   "riskIssues": [
-    { "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "type": "RISK", "title": "Data progres dari modul lain terlambat tersedia", "level": "MEDIUM", "status": "OPEN" },
-    { "id": "1b4e28ba-2fa1-4d3b-a3fc-2c963f66afa6", "type": "ISSUE", "title": "Contoh isu fiktif pada format laporan", "level": "LOW", "status": "IN_PROGRESS" }
+    {
+      "riskIssueId": "7c9e6679-7425-4de0-944b-e07fc1f90ae7",
+      "type": "RISK",
+      "title": "Data progres dari modul lain terlambat tersedia",
+      "description": "Contoh fiktif: data progres dari modul lain belum tersedia saat penyusunan laporan.",
+      "impactLevel": "MEDIUM",
+      "status": "OPEN",
+      "picAccountId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
+      "createdAt": "2026-10-05T02:00:00Z",
+      "closedAt": null,
+      "resolutionNote": null
+    },
+    {
+      "riskIssueId": "1b4e28ba-2fa1-4d3b-a3fc-2c963f66afa6",
+      "type": "ISSUE",
+      "title": "Contoh isu fiktif pada format laporan",
+      "description": "Contoh fiktif: format laporan belum sesuai kebutuhan klien.",
+      "impactLevel": "LOW",
+      "status": "IN_PROGRESS",
+      "picAccountId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
+      "createdAt": "2026-10-08T02:00:00Z",
+      "closedAt": null,
+      "resolutionNote": null
+    }
   ],
   "changeLog": [
-    { "id": "0d4a5c6e-8f10-4b2a-9c1d-3e5f7a9b1c2d", "title": "Perubahan jadwal UAT (contoh fiktif)", "status": "APPROVED", "decidedAt": "2026-10-12T10:00:00Z", "baselineItemId": null, "affectedTaskIds": [] }
+    {
+      "changeRequestId": "0d4a5c6e-8f10-4b2a-9c1d-3e5f7a9b1c2d",
+      "changeDescription": "Perubahan jadwal UAT (contoh fiktif)",
+      "source": "USER",
+      "changeType": "TIMELINE",
+      "isFormalCr": true,
+      "impact": "Jadwal UAT mundur satu minggu",
+      "status": "APPROVED",
+      "decisionNote": "Disetujui PM",
+      "createdAt": "2026-10-10T02:00:00Z",
+      "decidedAt": "2026-10-12T10:00:00Z",
+      "baselineItemId": null,
+      "affectedTaskIds": []
+    }
   ]
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "alias": "token-contoh-pm",
+    "accountId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
+    "employeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a90",
+    "name": "Dwi Contoh",
+    "roleCode": "PM",
+    "position": "Project Manager",
+    "status": "active",
+    "label": "PM proyek (Dwi Contoh)"
+  },
+  {
+    "alias": "token-contoh-pm-lain",
+    "accountId": "01929b4a-8a02-7e10-9c33-1d5e7f9a2b44",
+    "employeeId": "01929b4a-5f11-7b31-8e55-4a6c2d8f1e01",
+    "name": "Sari Contoh",
+    "roleCode": "PM",
+    "position": "Project Manager",
+    "status": "active",
+    "label": "PM proyek lain (Sari Contoh)"
+  },
+  {
+    "alias": "token-contoh-tenaga-ahli",
+    "accountId": "01929b4a-8b13-7f21-a044-2e6f8a1b3c55",
+    "employeeId": "01929b4a-5f12-7c42-9f66-5b7d3e9a2f02",
+    "name": "Budi Contoh",
+    "roleCode": "SPECIALIST",
+    "position": "Tenaga Ahli",
+    "status": "active",
+    "label": "Tenaga ahli (Budi Contoh)"
+  },
+  {
+    "alias": "token-contoh-akun-nonaktif",
+    "accountId": "01929b4a-8c24-7a32-b155-3f7a9b2c4d66",
+    "employeeId": "01929b4a-5f13-7d53-a077-6c8e4fab3013",
+    "name": "Rina Contoh",
+    "roleCode": "PM",
+    "position": "Project Manager",
+    "status": "inactive",
+    "label": "PM, akun nonaktif (Rina Contoh)"
+  }
+]

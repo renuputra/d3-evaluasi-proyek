@@ -1,0 +1,50 @@
+{
+  "closureId": "CLS-2026-0003",
+  "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234569",
+  "status": null,
+  "contractEndDate": "2027-06-30",
+  "checklistTargetDate": "2027-06-23",
+  "checklist": [
+    {
+      "itemCode": "FD-01",
+      "category": "final_deliverable",
+      "label": "Final deliverable lengkap dan diterima",
+      "done": false,
+      "doneAt": null
+    },
+    {
+      "itemCode": "UAT-01",
+      "category": "uat_approval",
+      "label": "Persetujuan UAT klien",
+      "done": false,
+      "doneAt": null
+    },
+    {
+      "itemCode": "DOC-01",
+      "category": "documentation",
+      "label": "Dokumen administrasi dan teknis lengkap",
+      "done": false,
+      "doneAt": null
+    },
+    {
+      "itemCode": "HND-01",
+      "category": "handover",
+      "label": "Dokumen handover diserahkan ke klien",
+      "done": false,
+      "doneAt": null
+    },
+    {
+      "itemCode": "CLS-01",
+      "category": "closure",
+      "label": "Closure report disusun",
+      "done": false,
+      "doneAt": null
+    }
+  ],
+  "checklistProgress": 0,
+  "uatStatus": "not_submitted",
+  "handoverDate": null,
+  "closedAt": null,
+  "lessonsLearned": null,
+  "updatedAt": "2026-10-28T10:00:00+07:00"
+}

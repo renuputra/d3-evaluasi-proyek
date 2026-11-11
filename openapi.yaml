@@ -1,8 +1,8 @@
-# Kontrak API D-3 (Pelaporan, penutupan, dan evaluasi proyek) - v0.2.0
+# Kontrak API D-3 (Pelaporan, penutupan, dan evaluasi proyek) - v0.5.0
 openapi: 3.0.3
 info:
   title: API Pelaporan, Penutupan, dan Evaluasi Proyek (D-3)
-  version: 0.2.0
+  version: 0.5.0
   description: 'Kontrak API modul D-3 (Kelas D, Kelompok 3) pada ERP PT Anaheim Nimbus Universal. Versi awal: laporan
     bulanan, status closure, checklist closing, dan alur status closure. Semua data pada contoh adalah fiktif. Perubahan
     dari v0.1.0 ada di CHANGELOG.md.'
@@ -72,9 +72,9 @@ paths:
                       level: LOW
                       status: OPEN
                     resources:
-                    - userId: USR-0042
+                    - accountId: 01929b4a-83a1-7d55-8b12-9f7c2e4a6b10
                       role: PM
-                    - userId: USR-0108
+                    - accountId: 01929b4a-8b13-7f21-a044-2e6f8a1b3c55
                       role: Developer
                     nextPlan: Menyelesaikan checklist closing dan menyiapkan UAT.
                     supportingEvidence:
@@ -160,7 +160,7 @@ paths:
                       done: false
                       doneAt: null
                     checklistProgress: 50
-                    uatStatus: belum_diajukan
+                    uatStatus: not_submitted
                     handoverDate: null
                     closedAt: null
                     lessonsLearned: null
@@ -197,6 +197,115 @@ paths:
                   value:
                     code: CLOSURE_NOT_FOUND
                     message: Closure untuk proyek 01924b1e-7f32-7a81-9b12-45e8a1234567 belum dibuat
+    post:
+      operationId: createClosure
+      tags:
+      - closure
+      summary: Buat closure dan checklist closing untuk proyek (API-K03-05 / FTR-D3-02)
+      description: 'Hanya PM proyek terkait. Membuat closure berstatus null dengan checklist awal (belum ada item
+        yang selesai). Satu closure per proyek: bila sudah ada, dibalas 409 CLOSURE_ALREADY_EXISTS. Daftar item
+        awal sementara; daftar final menunggu SOP-09 dan WI-07/WI-08.'
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateClosureRequest'
+            examples:
+              tanggalKontrak:
+                value:
+                  contractEndDate: '2027-06-30'
+      responses:
+        '201':
+          description: Closure dibuat
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Closure'
+              examples:
+                contoh:
+                  value:
+                    closureId: CLS-2026-0003
+                    projectId: 01924b1e-7f32-7a81-9b12-45e8a1234569
+                    status: null
+                    contractEndDate: '2027-06-30'
+                    checklistTargetDate: '2027-06-23'
+                    checklist:
+                    - itemCode: FD-01
+                      category: final_deliverable
+                      label: Final deliverable lengkap dan diterima
+                      done: false
+                      doneAt: null
+                    - itemCode: UAT-01
+                      category: uat_approval
+                      label: Persetujuan UAT klien
+                      done: false
+                      doneAt: null
+                    - itemCode: DOC-01
+                      category: documentation
+                      label: Dokumen administrasi dan teknis lengkap
+                      done: false
+                      doneAt: null
+                    - itemCode: HND-01
+                      category: handover
+                      label: Dokumen handover diserahkan ke klien
+                      done: false
+                      doneAt: null
+                    - itemCode: CLS-01
+                      category: closure
+                      label: Closure report disusun
+                      done: false
+                      doneAt: null
+                    checklistProgress: 0
+                    uatStatus: not_submitted
+                    handoverDate: null
+                    closedAt: null
+                    lessonsLearned: null
+                    updatedAt: '2026-10-28T10:00:00+07:00'
+        '400':
+          description: Isi request tidak valid
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                contoh:
+                  value:
+                    code: VALIDATION_ERROR
+                    message: Isi request tidak valid
+                    details:
+                    - field: contractEndDate
+                      reason: Tidak boleh sebelum startDate proyek (2026-10-25)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+        '404':
+          description: projectId tidak dikenal D-1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                contoh:
+                  value:
+                    code: PROJECT_NOT_FOUND
+                    message: Proyek dengan projectId 01924b1e-0000-7000-8000-000000000000 tidak ditemukan
+        '409':
+          description: Closure proyek ini sudah ada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                contoh:
+                  value:
+                    code: CLOSURE_ALREADY_EXISTS
+                    message: Closure untuk proyek 01924b1e-7f32-7a81-9b12-45e8a1234569 sudah ada (CLS-2026-0003)
   /projects/{projectId}/closure/checklist/{itemCode}:
     patch:
       operationId: updateChecklistItem
@@ -218,7 +327,7 @@ paths:
               uatDisetujui:
                 value:
                   done: true
-                  uatResult: disetujui
+                  uatResult: approved
                   evidenceNote: Persetujuan UAT diterima 2026-10-20
       responses:
         '200':
@@ -234,9 +343,9 @@ paths:
                     category: uat_approval
                     done: true
                     doneAt: '2026-10-20T14:30:00+07:00'
-                    uatResult: disetujui
+                    uatResult: approved
                     checklistProgress: 100
-                    updatedBy: USR-0042
+                    updatedBy: 01929b4a-83a1-7d55-8b12-9f7c2e4a6b10
                     updatedAt: '2026-10-20T14:30:00+07:00'
         '400':
           description: Isi request tidak valid
@@ -279,7 +388,7 @@ paths:
                 contoh:
                   value:
                     code: CLOSURE_ALREADY_CLOSED
-                    message: Closure sudah berstatus ditutup; checklist tidak dapat diubah
+                    message: Closure sudah berstatus closed; checklist tidak dapat diubah
   /projects/{projectId}/closure/status:
     patch:
       operationId: updateClosureStatus
@@ -287,9 +396,9 @@ paths:
       - closure
       summary: Pindahkan status closure ke tahap berikutnya (API-K03-04 / FTR-D3-03)
       description: 'Hanya PM proyek terkait; PM menyetujui sendiri (tidak ada approver lain, jawaban mitra Q-05).
-        Transisi hanya ke status berikutnya. Ke siap_ditutup: seluruh item checklist selesai dan uatStatus = disetujui.
-        Ke diserahterimakan: handoverDate wajib. Request ulang dengan targetStatus yang sama dengan status saat
-        ini dibalas 200 tanpa mengubah data (idempoten).'
+        Transisi hanya ke status berikutnya. Ke ready_to_close: seluruh item checklist selesai dan uatStatus = approved.
+        Ke handed_over: handoverDate wajib. Request ulang dengan targetStatus yang sama dengan status saat ini dibalas
+        200 tanpa mengubah data (idempoten).'
       parameters:
       - $ref: '#/components/parameters/ProjectId'
       requestBody:
@@ -301,12 +410,12 @@ paths:
             examples:
               serahTerima:
                 value:
-                  targetStatus: diserahterimakan
+                  targetStatus: handed_over
                   handoverDate: '2026-10-28'
                   note: Serah terima dokumen dan deliverable ke klien.
               siapDitutup:
                 value:
-                  targetStatus: siap_ditutup
+                  targetStatus: ready_to_close
       responses:
         '200':
           description: Status berubah (atau tidak berubah bila request diulang)
@@ -319,9 +428,9 @@ paths:
                   value:
                     closureId: CLS-2026-014
                     projectId: 01924b1e-7f32-7a81-9b12-45e8a1234567
-                    previousStatus: disetujui
-                    status: diserahterimakan
-                    changedBy: USR-0042
+                    previousStatus: approved
+                    status: handed_over
+                    changedBy: 01929b4a-83a1-7d55-8b12-9f7c2e4a6b10
                     changedAt: '2026-10-28T10:15:00+07:00'
                     closedAt: null
         '400':
@@ -337,7 +446,7 @@ paths:
                     message: Isi request tidak valid
                     details:
                     - field: handoverDate
-                      reason: Wajib diisi bila targetStatus = diserahterimakan
+                      reason: Wajib diisi bila targetStatus = handed_over
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -372,7 +481,7 @@ paths:
                 invalidTransition:
                   value:
                     code: INVALID_STATUS_TRANSITION
-                    message: Status siap_ditutup tidak dapat langsung menjadi ditutup
+                    message: Status ready_to_close tidak dapat langsung menjadi closed
                 uatNotApproved:
                   value:
                     code: UAT_NOT_APPROVED
@@ -382,7 +491,8 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: Token dari F-1 (format final mengikuti F-1)
+      bearerFormat: JWT dari F-1 (POST /auth/login); berisi klaim accountId dan roleCode. D-3 memverifikasi lewat
+        GET /identity/accounts/{accountId} milik F-1
   parameters:
     ProjectId:
       name: projectId
@@ -474,31 +584,30 @@ components:
       type: string
       enum:
       - draft
-      - disetujui
-      - revisi
-      description: Status laporan bulanan. revisi kembali ke draft setelah diperbaiki PM.
+      - approved
+      - revision
+      description: Status laporan bulanan. revision kembali ke draft setelah diperbaiki PM.
     ClosureStatus:
       type: string
       enum:
-      - siap_ditutup
-      - disetujui
-      - diserahterimakan
-      - ditutup
-      description: 'Urutan wajib: siap_ditutup -> disetujui -> diserahterimakan -> ditutup (PRD D-3). Tidak boleh
-        melompat.'
+      - ready_to_close
+      - approved
+      - handed_over
+      - closed
+      description: 'Urutan wajib: ready_to_close -> approved -> handed_over -> closed (PRD D-3). Tidak boleh melompat.'
     UatStatus:
       type: string
       enum:
-      - belum_diajukan
-      - disetujui
-      - revisi
+      - not_submitted
+      - approved
+      - revision
       description: UAT disetujui klien secara offline dan dicatat manual oleh PM.
     ChecklistCategory:
       type: string
       enum:
       - final_deliverable
       - uat_approval
-      - dokumentasi
+      - documentation
       - handover
       - closure
     TaskRef:
@@ -540,18 +649,26 @@ components:
           type: string
         level:
           type: string
-          description: Nilai diteruskan apa adanya dari E-5; enum level belum dipublikasikan E-5
+          nullable: true
+          enum:
+          - LOW
+          - MEDIUM
+          - HIGH
+          - null
+          description: 'Diambil dari impactLevel E-5 (OpenAPI E-5 v0.3.0: LOW, MEDIUM, HIGH); null bila E-5 belum
+            menilai dampaknya'
         status:
           type: string
-          description: Nilai diteruskan apa adanya dari E-5 (OPEN, IN_PROGRESS, CLOSED menurut dokumen E-5 v0.1)
+          description: Nilai diteruskan apa adanya dari E-5 (OPEN, IN_PROGRESS, CLOSED menurut OpenAPI E-5 v0.3.0)
     ResourceItem:
       type: object
       required:
-      - userId
+      - accountId
       - role
       properties:
-        userId:
+        accountId:
           type: string
+          description: ID akun dari F-1 (UUID v7)
         role:
           type: string
     EvidenceItem:
@@ -654,7 +771,7 @@ components:
         approvedBy:
           type: string
           nullable: true
-          description: userId PM yang menyetujui
+          description: accountId PM (F-1) yang menyetujui
     ChecklistItem:
       type: object
       required:
@@ -694,12 +811,12 @@ components:
           type: string
           nullable: true
           enum:
-          - siap_ditutup
-          - disetujui
-          - diserahterimakan
-          - ditutup
+          - ready_to_close
+          - approved
+          - handed_over
+          - closed
           - null
-          description: Nilai ClosureStatus; null = closure sudah dimulai tetapi belum siap_ditutup
+          description: Nilai ClosureStatus; null = closure sudah dimulai tetapi belum ready_to_close
         contractEndDate:
           type: string
           format: date
@@ -743,8 +860,8 @@ components:
         uatResult:
           type: string
           enum:
-          - disetujui
-          - revisi
+          - approved
+          - revision
           description: Wajib bila category item = uat_approval
         evidenceNote:
           type: string
@@ -772,8 +889,8 @@ components:
         uatResult:
           type: string
           enum:
-          - disetujui
-          - revisi
+          - approved
+          - revision
           - null
           nullable: true
         checklistProgress:
@@ -795,7 +912,7 @@ components:
         handoverDate:
           type: string
           format: date
-          description: Wajib bila targetStatus = diserahterimakan
+          description: Wajib bila targetStatus = handed_over
         note:
           type: string
           maxLength: 500
@@ -816,10 +933,10 @@ components:
           type: string
           nullable: true
           enum:
-          - siap_ditutup
-          - disetujui
-          - diserahterimakan
-          - ditutup
+          - ready_to_close
+          - approved
+          - handed_over
+          - closed
           - null
           description: Nilai ClosureStatus; null jika sebelumnya belum ada status
         status:
@@ -833,4 +950,12 @@ components:
           type: string
           format: date-time
           nullable: true
-          description: Terisi hanya jika status = ditutup
+          description: Terisi hanya jika status = closed
+    CreateClosureRequest:
+      type: object
+      properties:
+        contractEndDate:
+          type: string
+          format: date
+          description: 'Tanggal kontrak selesai. Bila kosong, dipakai targetEndDate dari D-1 (sementara, sumber
+            nyata: D-2). Tidak boleh sebelum startDate proyek di D-1.'

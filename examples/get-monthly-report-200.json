@@ -52,11 +52,11 @@
   ],
   "resources": [
     {
-      "userId": "USR-0042",
+      "accountId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "role": "PM"
     },
     {
-      "userId": "USR-0108",
+      "accountId": "01929b4a-8b13-7f21-a044-2e6f8a1b3c55",
       "role": "Developer"
     }
   ],

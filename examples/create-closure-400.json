@@ -1,0 +1,10 @@
+{
+  "code": "VALIDATION_ERROR",
+  "message": "Isi request tidak valid",
+  "details": [
+    {
+      "field": "contractEndDate",
+      "reason": "Tidak boleh sebelum startDate proyek (2026-10-25)"
+    }
+  ]
+}

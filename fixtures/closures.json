@@ -6,7 +6,7 @@
     "checklist": [
       { "itemCode": "FD-01", "category": "final_deliverable", "label": "Final deliverable lengkap dan diterima", "done": false },
       { "itemCode": "UAT-01", "category": "uat_approval", "label": "Persetujuan UAT klien", "done": false },
-      { "itemCode": "DOC-01", "category": "dokumentasi", "label": "Dokumen administrasi dan teknis lengkap", "done": false },
+      { "itemCode": "DOC-01", "category": "documentation", "label": "Dokumen administrasi dan teknis lengkap", "done": false },
       { "itemCode": "HND-01", "category": "handover", "label": "Dokumen handover diserahkan ke klien", "done": false },
       { "itemCode": "CLS-01", "category": "closure", "label": "Closure report disusun", "done": false }
     ]
@@ -18,7 +18,7 @@
     "checklist": [
       { "itemCode": "FD-01", "category": "final_deliverable", "label": "Final deliverable lengkap dan diterima", "done": true },
       { "itemCode": "UAT-01", "category": "uat_approval", "label": "Persetujuan UAT klien", "done": false },
-      { "itemCode": "DOC-01", "category": "dokumentasi", "label": "Dokumen administrasi dan teknis lengkap", "done": true },
+      { "itemCode": "DOC-01", "category": "documentation", "label": "Dokumen administrasi dan teknis lengkap", "done": true },
       { "itemCode": "HND-01", "category": "handover", "label": "Dokumen handover diserahkan ke klien", "done": false },
       { "itemCode": "CLS-01", "category": "closure", "label": "Closure report disusun", "done": true }
     ]
