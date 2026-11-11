@@ -1,6 +1,6 @@
 # D-3: Pelaporan, penutupan, dan evaluasi proyek
 
-Layanan D-3 untuk ERP PT Anaheim Nimbus Universal (Kelas D, Kelompok 3). Versi kontrak: **v0.2.0** (draf).
+Layanan D-3 untuk ERP PT Anaheim Nimbus Universal (Kelas D, Kelompok 3). Versi aplikasi: **v0.6.0**.
 Repositori ini berisi kontrak API (`openapi.yaml`), layanan Node.js kecil yang mengikuti kontrak itu, mock untuk
 layanan kelompok lain, dan skrip demo alur lokal pertama. **Semua data fiktif.**
 
@@ -10,30 +10,62 @@ layanan kelompok lain, dan skrip demo alur lokal pertama. **Semua data fiktif.**
 |---|---|
 | `openapi.yaml` | Kontrak OpenAPI 3.0.3: 5 operasi (API-K03-01 sampai 05) |
 | `examples/` | Contoh JSON fiktif: sukses dan gagal (sama persis dengan contoh di `openapi.yaml`) |
-| `src/` | Layanan D-3 (`app.js`), klien layanan lain (`sources.js`), mock F-1/D-1/E-5 (`mock-sources.js`) |
+| `src/` | Layanan D-3 (`app.js`, `server.js`), klien layanan lain (`sources.js`), mock F-1/D-1/E-5 (`mock-sources.js`), penyimpanan memori (`store.js`) dan SQLite (`sqlite-store.js`) |
 | `public/` | Tampilan web (HTML, CSS, JavaScript tanpa build) yang memanggil API D-3 |
 | `fixtures/` | Data fiktif (proyek, token contoh, closure, laporan, data E-5) |
-| `scripts/demo.js` | Skrip demo; menulis bukti ke `demo-output/` |
+| `scripts/` | Skrip demo (`demo.js`, `demo-data.js`, `e5-live.js`) yang menulis bukti ke `demo-output/`, dan `db-reset.js` |
+| `.env.example` | Contoh konfigurasi (salin jadi `.env`); `.env` tidak masuk Git |
 | `test/` | Tes otomatis (`npm test`) |
 | `CHANGELOG.md` | Perubahan kontrak |
 
 ## Menjalankan aplikasi
 
-Prasyarat: Node.js 22.13 atau lebih baru dan npm. Tidak perlu server database (penyimpanan SQLite opsional, lihat bagian Database).
+**Prasyarat:** Node.js 22.13 atau lebih baru dan npm (cek dengan `node -v`). Tidak perlu server database.
+
+**1. Pasang dependensi (sekali saja)**
 
 ```bash
-npm ci          # pasang dependensi
-npm start       # D-3 di http://localhost:3003/api/v1, mock F-1/D-1/E-5 di http://localhost:4010
+npm ci
 ```
 
-Di terminal lain:
+**2. Pilih cara menjalankan**
+
+| Perintah | Data | Layanan lain | Membaca `.env` | Port web |
+|---|---|---|---|---|
+| `npm start` | Memori (kembali ke data awal tiap restart) | Semua mock | Tidak | 3003 |
+| `npm run start:db` | SQLite `data/d3.sqlite` (tahan restart) | Semua mock | Tidak | 3003 |
+| `npm run start:e5` | Sesuai `.env` (`DB_FILE` opsional) | Sesuai `.env` (E-5, D-1 nyata) | Ya | `PORT` di `.env` |
+
+Cara paling sederhana untuk mencoba: `npm start`, lalu buka **http://localhost:3003**. Server terus berjalan di terminal itu; hentikan dengan `Ctrl + C`.
+
+**3. Buka web dan masuk**
+
+Buka alamat web di browser, lalu pilih akun lewat **Ganti akun** di kiri bawah, atau klik tombol "Masuk sebagai" di dasbor. Akun contoh: Dwi Contoh (PM proyek A), Sari Contoh (PM lain), Budi Contoh (tenaga ahli), Rina Contoh (PM nonaktif).
+
+**4. Menjalankan dengan layanan nyata (E-5 dan D-1)**
 
 ```bash
-npm run demo    # menjalankan alur berhasil dan kasus gagal; bukti di demo-output/hasil-demo.md dan .json
-npm test        # tes otomatis
+cp .env.example .env     # Windows PowerShell: copy .env.example .env
 ```
 
-Data bawaan disimpan di memori (untuk data tahan restart: `npm run start:db`). Untuk mengulang demo dari data awal, hentikan server (Ctrl+C) lalu `npm start` lagi.
+Isi `.env` (lihat bagian "Menyambung ke E-5 nyata" dan "Menyambung ke D-1 nyata" di bawah), jalankan E-5 dan D-1 lebih dulu, lalu `npm run start:e5`. Panel **Sumber data** di kiri bawah web menunjukkan mock atau nyata untuk F-1, D-1, dan E-5.
+
+**5. Demo dan tes (terminal lain, saat server `npm start` berjalan)**
+
+```bash
+npm run demo        # alur berhasil dan kasus ditolak; bukti di demo-output/hasil-demo.md dan .json
+npm run demo:data   # operasi data (buat, lihat, ubah, lihat ulang)
+npm test            # tes otomatis (25 tes)
+```
+
+Demo butuh data awal. Setelah demo sampai status closed, hentikan server dan jalankan lagi (mode SQLite: `npm run db:reset` dulu).
+
+**Masalah umum**
+
+- `EADDRINUSE` (port dipakai): ada server D-3 lama yang masih jalan. Tutup terminalnya (`Ctrl + C`), atau pakai port lain: `PORT=3010 MOCK_PORT=4020 npm start` (PowerShell: `$env:PORT=3010; $env:MOCK_PORT=4020; npm start`).
+- Tampilan web tidak berubah setelah update: refresh keras `Ctrl + F5`.
+- Port berbeda dari kemarin: hanya `npm run start:e5` yang membaca `.env`, termasuk `PORT`.
+- Pesan 503 `DEPENDENCY_UNAVAILABLE`: layanan E-5, D-1, atau F-1 yang dituju tidak menyala; lihat bagian "Layanan tidak siap (503)".
 
 Coba manual (contoh):
 
@@ -44,13 +76,14 @@ curl -H "Authorization: Bearer token-contoh-pm" \
 
 ## Tampilan web
 
-Setelah `npm start`, buka **http://localhost:3003** di browser. Tidak ada langkah build tambahan.
+Setelah server berjalan, buka alamat webnya (bawaan **http://localhost:3003**). Tidak ada langkah build tambahan.
 
-- Tab **Penutupan**: jalur status (siap ditutup, disetujui, diserahterimakan, ditutup), checklist closing, pencatatan UAT, dan tombol untuk menaikkan status. Penolakan dari API (misalnya checklist belum lengkap) tampil lengkap dengan kodenya.
-- Tab **Laporan bulanan**: laporan per periode (2026-09, 2026-10). Bagian yang belum punya sumber (progres, tugas, milestone, resource) ditandai belum terhubung.
-- Pilihan **Masuk sebagai** memakai token contoh, jadi kasus 403 (PM proyek lain atau tenaga ahli) dan 401 (tanpa token) bisa dicoba langsung. Dengan F-1 nyata, pilihan ini diganti halaman login.
+- **Menu kiri:** Dasbor proyek, Penutupan proyek, Laporan bulanan, panel **Sumber data** (mock atau nyata untuk F-1, D-1, E-5), dan akun di kiri bawah dengan **Ganti akun** dan tombol keluar.
+- **Dasbor proyek:** empat kartu ringkasan (belum dibuat, checklist berjalan, proses penutupan, ditutup) dan daftar proyek dengan pencarian dan filter status. Tombol **Buka** masuk ke detail proyek.
+- **Penutupan:** jalur status (ready_to_close, approved, handed_over, closed), checklist closing, pencatatan UAT, dan tombol menaikkan status. Penolakan dari API (misalnya checklist belum lengkap) tampil lengkap dengan kodenya.
+- **Laporan bulanan:** laporan per periode (2026-09, 2026-10, 2026-11); risiko dan isu dari E-5. Progres, tugas, milestone, dan resource ditandai belum terhubung.
+- **Masuk sebagai:** akun contoh memakai token fiktif, jadi kasus 403 (PM proyek lain, tenaga ahli, akun nonaktif) dan 401 (belum masuk) bisa dicoba langsung.
 - **Log permintaan API** di bagian bawah menunjukkan tiap panggilan dan kode HTTP-nya, berguna sebagai bukti demo.
-- Data di memori: bila sudah sampai status ditutup dan ingin mengulang, hentikan server (Ctrl+C) lalu `npm start` lagi. Jalankan `npm run demo` sebelum mencoba tampilan, karena demo butuh data awal.
 
 ## Bukti operasi data dan validasi (pertemuan 5)
 
@@ -71,7 +104,7 @@ Skrip ini menulis `demo-output/hasil-operasi-data.md` dan `.json` dengan nomor b
 | `token-contoh-tenaga-ahli` | Budi Contoh, roleCode SPECIALIST | Bukan PM (uji 403) |
 | `token-contoh-akun-nonaktif` | Rina Contoh, roleCode PM, status inactive | Akun nonaktif (uji 403) |
 
-Token yang dikirim ke API adalah JWT fiktif (header.payload.tanda-tangan) dengan klaim `accountId` dan `roleCode`, dibuat oleh `src/demo-tokens.js`. Di tampilan web, token dipilih lewat pilihan **Masuk sebagai**. Di skrip dan tes, alias di atas diterjemahkan otomatis ke JWT-nya. Untuk uji manual lewat curl, ambil token dari `http://localhost:3003/demo/users`.
+Token yang dikirim ke API adalah JWT fiktif (header.payload.tanda-tangan) dengan klaim `accountId` dan `roleCode`, dibuat oleh `src/demo-tokens.js`. Di tampilan web, token dipilih lewat **Ganti akun** atau tombol Masuk sebagai. Di skrip dan tes, alias di atas diterjemahkan otomatis ke JWT-nya. Untuk uji manual lewat curl, ambil token dari `http://localhost:3003/demo/users`.
 
 | Proyek | projectId | Kondisi awal closure |
 |---|---|---|
