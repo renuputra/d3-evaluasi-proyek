@@ -32,9 +32,9 @@ npm ci
 
 | Perintah | Data | Layanan lain | Membaca `.env` | Port web |
 |---|---|---|---|---|
-| `npm start` | Memori (kembali ke data awal tiap restart) | Semua mock | Tidak | 3003 |
-| `npm run start:db` | SQLite `data/d3.sqlite` (tahan restart) | Semua mock | Tidak | 3003 |
-| `npm run start:e5` | Sesuai `.env` (`DB_FILE` opsional) | Sesuai `.env` (E-5, D-1 nyata) | Ya | `PORT` 3010 di `.env` |
+| `npm start` | Memori (kembali ke data awal tiap restart) | Semua mock | Tidak | http://localhost:3003 |
+| `npm run start:db` | SQLite `data/d3.sqlite` (tahan restart) | Semua mock | Tidak | http://localhost:3003 |
+| `npm run start:e5` | Sesuai `.env` (`DB_FILE` opsional) | Sesuai `.env` (E-5, D-1 nyata) | Ya | http://localhost:3010 |
 
 Cara paling sederhana untuk mencoba: `npm start`, lalu buka **http://localhost:3003**. Server terus berjalan di terminal itu; hentikan dengan `Ctrl + C`.
 
