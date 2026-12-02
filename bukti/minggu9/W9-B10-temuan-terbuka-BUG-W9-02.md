@@ -1,7 +1,7 @@
 # Temuan terbuka: checklist dapat dibatalkan setelah ready_to_close (BUG-W9-02)
 
-- Dibuat: 2026-12-01T15:14:19+07:00 (WIB, jam server)
-- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: (tidak tersedia: bukan repo git)
+- Dibuat: 2026-12-02T20:23:42+07:00 (WIB, jam server)
+- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: 8f61ccc5a0ba641b4c1b628ddd2b90c0dc00669d
 - Mode: F-1, D-1, E-5 = MOCK (fiktif); penyimpanan SQLite sementara
 - Token disamarkan; semua data fiktif
 
@@ -21,17 +21,17 @@ Isi permintaan:
 }
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-8e8d76a7`
+Respons **HTTP 200**, header X-Request-Id: `req-d6528a5a`
 ```json
 {
   "itemCode": "UAT-01",
   "category": "uat_approval",
   "done": true,
-  "doneAt": "2026-12-01T15:14:21+07:00",
+  "doneAt": "2026-12-02T20:23:45+07:00",
   "uatResult": "approved",
   "checklistProgress": 100,
   "updatedBy": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
-  "updatedAt": "2026-12-01T15:14:21+07:00"
+  "updatedAt": "2026-12-02T20:23:45+07:00"
 }
 ```
 
@@ -48,7 +48,7 @@ Isi permintaan:
 }
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-72a5eb47`
+Respons **HTTP 200**, header X-Request-Id: `req-2e55c89e`
 ```json
 {
   "closureId": "CLS-2026-0002",
@@ -56,7 +56,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-72a5eb47`
   "previousStatus": null,
   "status": "ready_to_close",
   "changedBy": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
-  "changedAt": "2026-12-01T15:14:21+07:00",
+  "changedAt": "2026-12-02T20:23:45+07:00",
   "closedAt": null
 }
 ```
@@ -85,7 +85,7 @@ Respons **HTTP 200**, header X-Request-Id: `REQ-W9-BUG02`
   "uatResult": null,
   "checklistProgress": 80,
   "updatedBy": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
-  "updatedAt": "2026-12-01T15:14:21+07:00"
+  "updatedAt": "2026-12-02T20:23:45+07:00"
 }
 ```
 
@@ -96,7 +96,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/closure
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-88d6499f`
+Respons **HTTP 200**, header X-Request-Id: `req-7342cc2d`
 ```json
 {
   "closureId": "CLS-2026-0002",
@@ -117,7 +117,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-88d6499f`
       "category": "uat_approval",
       "label": "Persetujuan UAT klien",
       "done": true,
-      "doneAt": "2026-12-01T15:14:21+07:00"
+      "doneAt": "2026-12-02T20:23:45+07:00"
     },
     {
       "itemCode": "DOC-01",
@@ -131,7 +131,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-88d6499f`
       "category": "handover",
       "label": "Dokumen handover diserahkan ke klien",
       "done": true,
-      "doneAt": "2026-12-01T15:14:20+07:00"
+      "doneAt": "2026-12-02T20:23:44+07:00"
     },
     {
       "itemCode": "CLS-01",
@@ -146,7 +146,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-88d6499f`
   "handoverDate": null,
   "closedAt": null,
   "lessonsLearned": null,
-  "updatedAt": "2026-12-01T15:14:21+07:00"
+  "updatedAt": "2026-12-02T20:23:45+07:00"
 }
 ```
 

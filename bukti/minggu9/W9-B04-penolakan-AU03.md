@@ -1,7 +1,7 @@
 # Penolakan tidak mengubah data dan tidak membuat audit sukses (AU-03)
 
-- Dibuat: 2026-12-01T15:14:19+07:00 (WIB, jam server)
-- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: (tidak tersedia: bukan repo git)
+- Dibuat: 2026-12-02T20:23:42+07:00 (WIB, jam server)
+- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: 8f61ccc5a0ba641b4c1b628ddd2b90c0dc00669d
 - Mode: F-1, D-1, E-5 = MOCK (fiktif); penyimpanan SQLite sementara
 - Token disamarkan; semua data fiktif
 
@@ -14,7 +14,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/closure
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-4c6a9625`
+Respons **HTTP 200**, header X-Request-Id: `req-208a7907`
 ```json
 {
   "closureId": "CLS-2026-0002",
@@ -75,7 +75,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/audit-events
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-912db451`
+Respons **HTTP 200**, header X-Request-Id: `req-a6e0d178`
 ```json
 {
   "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234568",
@@ -163,7 +163,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/closure
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-8b463583`
+Respons **HTTP 200**, header X-Request-Id: `req-154fac45`
 ```json
 {
   "closureId": "CLS-2026-0002",
@@ -224,7 +224,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/audit-events
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-e96b130f`
+Respons **HTTP 200**, header X-Request-Id: `req-a8648b1b`
 ```json
 {
   "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234568",
@@ -239,7 +239,7 @@ Log akses (penolakan tercatat di sini, bukan di audit):
 ```json
 [
   {
-    "time": "2026-12-01T15:14:20+07:00",
+    "time": "2026-12-02T20:23:43+07:00",
     "requestId": "REQ-W9-AU03-403",
     "method": "PATCH",
     "path": "/api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/closure/checklist/HND-01",
@@ -248,7 +248,7 @@ Log akses (penolakan tercatat di sini, bukan di audit):
     "errorCode": "FORBIDDEN"
   },
   {
-    "time": "2026-12-01T15:14:20+07:00",
+    "time": "2026-12-02T20:23:43+07:00",
     "requestId": "REQ-W9-AU03-409",
     "method": "PATCH",
     "path": "/api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/closure/status",
@@ -257,7 +257,7 @@ Log akses (penolakan tercatat di sini, bukan di audit):
     "errorCode": "CHECKLIST_INCOMPLETE"
   },
   {
-    "time": "2026-12-01T15:14:20+07:00",
+    "time": "2026-12-02T20:23:43+07:00",
     "requestId": "REQ-W9-AU03-401",
     "method": "PATCH",
     "path": "/api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/closure/status",

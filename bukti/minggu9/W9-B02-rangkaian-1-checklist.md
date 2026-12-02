@@ -1,7 +1,7 @@
 # Rangkaian bukti perubahan 1: pembaruan checklist (TC-01, AU-01)
 
-- Dibuat: 2026-12-01T15:14:19+07:00 (WIB, jam server)
-- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: (tidak tersedia: bukan repo git)
+- Dibuat: 2026-12-02T20:23:42+07:00 (WIB, jam server)
+- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: 8f61ccc5a0ba641b4c1b628ddd2b90c0dc00669d
 - Mode: F-1, D-1, E-5 = MOCK (fiktif); penyimpanan SQLite sementara
 - Token disamarkan; semua data fiktif
 
@@ -14,7 +14,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/closure
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-7967d4d9`
+Respons **HTTP 200**, header X-Request-Id: `req-d8b601dc`
 ```json
 {
   "closureId": "CLS-2026-0001",
@@ -91,11 +91,11 @@ Respons **HTTP 200**, header X-Request-Id: `REQ-W9-AU01`
   "itemCode": "FD-01",
   "category": "final_deliverable",
   "done": true,
-  "doneAt": "2026-12-01T15:14:19+07:00",
+  "doneAt": "2026-12-02T20:23:43+07:00",
   "uatResult": null,
   "checklistProgress": 20,
   "updatedBy": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
-  "updatedAt": "2026-12-01T15:14:19+07:00"
+  "updatedAt": "2026-12-02T20:23:43+07:00"
 }
 ```
 
@@ -106,7 +106,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/closure
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-bb05f31a`
+Respons **HTTP 200**, header X-Request-Id: `req-6d2b3247`
 ```json
 {
   "closureId": "CLS-2026-0001",
@@ -120,7 +120,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-bb05f31a`
       "category": "final_deliverable",
       "label": "Final deliverable lengkap dan diterima",
       "done": true,
-      "doneAt": "2026-12-01T15:14:19+07:00"
+      "doneAt": "2026-12-02T20:23:43+07:00"
     },
     {
       "itemCode": "UAT-01",
@@ -156,7 +156,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-bb05f31a`
   "handoverDate": null,
   "closedAt": null,
   "lessonsLearned": null,
-  "updatedAt": "2026-12-01T15:14:19+07:00"
+  "updatedAt": "2026-12-02T20:23:43+07:00"
 }
 ```
 
@@ -169,16 +169,16 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/audit-events
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-7130beae`
+Respons **HTTP 200**, header X-Request-Id: `req-dfa01364`
 ```json
 {
   "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234567",
   "total": 1,
   "items": [
     {
-      "eventId": "AUD-11dfb107-f802-459e-ac83-5dc435cfdb4b",
+      "eventId": "AUD-08b89439-c938-480d-91b4-f56b938e80cd",
       "sequence": 1,
-      "occurredAt": "2026-12-01T15:14:19+07:00",
+      "occurredAt": "2026-12-02T20:23:43+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -192,7 +192,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-7130beae`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-01T15:14:19+07:00",
+        "doneAt": "2026-12-02T20:23:43+07:00",
         "uatStatus": "not_submitted"
       },
       "outcome": "success",
@@ -205,5 +205,5 @@ Respons **HTTP 200**, header X-Request-Id: `req-7130beae`
 }
 ```
 
-Pencocokan: requestId permintaan = respons = audit (`REQ-W9-AU01` = `REQ-W9-AU01`); actorId audit = updatedBy respons (true); waktu audit = doneAt respons (true); eventId = `AUD-11dfb107-f802-459e-ac83-5dc435cfdb4b`.
+Pencocokan: requestId permintaan = respons = audit (`REQ-W9-AU01` = `REQ-W9-AU01`); actorId audit = updatedBy respons (true); waktu audit = doneAt respons (true); eventId = `AUD-08b89439-c938-480d-91b4-f56b938e80cd`.
 
