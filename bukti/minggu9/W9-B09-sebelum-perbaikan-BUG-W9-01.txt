@@ -1,0 +1,7 @@
+Bukti SEBELUM perbaikan (kode v0.6.0, commit 72eb9c4). Dijalankan 2026-12-01 dengan mock; jam diatur manual 10:00 lalu 10:05.
+Permintaan: PATCH checklist FD-01 {done:true} dikirim dua kali dengan isi sama.
+Hasil sesudah perbaikan: lihat AU-06 (W9-B07-ulang-permintaan-AU06.md) dan test/audit.test.js.
+
+Permintaan 1 (10:00): {"done":true,"doneAt":"2026-12-01T10:00:00+07:00","updatedAt":"2026-12-01T10:00:00+07:00"}
+Permintaan 2 (10:05, isi sama): {"done":true,"doneAt":"2026-12-01T10:05:00+07:00","updatedAt":"2026-12-01T10:05:00+07:00"}
+GAGAL: doneAt berubah padahal tidak ada perubahan bisnis

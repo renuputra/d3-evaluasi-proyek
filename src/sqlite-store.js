@@ -41,9 +41,34 @@ CREATE TABLE IF NOT EXISTS monthly_reports (
   approved_at  TEXT,
   approved_by  TEXT,
   UNIQUE (project_id, period)
-);`;
+);
+-- Jejak audit: hanya ditambah. Pembaruan dan penghapusan ditolak oleh trigger di bawah.
+CREATE TABLE IF NOT EXISTS audit_events (
+  sequence        INTEGER PRIMARY KEY AUTOINCREMENT,
+  event_id        TEXT NOT NULL UNIQUE,
+  occurred_at     TEXT NOT NULL,
+  actor_id        TEXT NOT NULL,
+  actor_role      TEXT NOT NULL,
+  action          TEXT NOT NULL,
+  entity_type     TEXT NOT NULL,
+  entity_id       TEXT NOT NULL,
+  project_id      TEXT NOT NULL,
+  before_json     TEXT,
+  after_json      TEXT,
+  outcome         TEXT NOT NULL,
+  reason          TEXT,
+  request_id      TEXT NOT NULL,
+  service         TEXT NOT NULL,
+  service_version TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_project ON audit_events (project_id, sequence);
+CREATE TRIGGER IF NOT EXISTS audit_events_no_update BEFORE UPDATE ON audit_events
+BEGIN SELECT RAISE(ABORT, 'audit_events bersifat append-only: UPDATE ditolak'); END;
+CREATE TRIGGER IF NOT EXISTS audit_events_no_delete BEFORE DELETE ON audit_events
+BEGIN SELECT RAISE(ABORT, 'audit_events bersifat append-only: DELETE ditolak'); END;`;
 
-export function createSqliteStore(file) {
+// hooks.beforeAuditWrite: dipakai uji untuk mensimulasikan kegagalan penulisan audit (transaksi dibatalkan).
+export function createSqliteStore(file, { hooks = {} } = {}) {
   if (file !== ":memory:") mkdirSync(dirname(file), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec("PRAGMA foreign_keys = ON");
@@ -91,25 +116,50 @@ export function createSqliteStore(file) {
     updatedAt: row.updated_at,
   };
 
+  const insertAudit = (e) => {
+    hooks.beforeAuditWrite?.(e);
+    db.prepare(`INSERT INTO audit_events (event_id, occurred_at, actor_id, actor_role, action, entity_type, entity_id, project_id, before_json, after_json, outcome, reason, request_id, service, service_version)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(e.eventId, e.occurredAt, e.actorId, e.actorRole, e.action, e.entityType, e.entityId, e.projectId,
+        e.before ? JSON.stringify(e.before) : null, e.after ? JSON.stringify(e.after) : null, e.outcome, e.reason, e.requestId, e.service, e.serviceVersion);
+  };
+  const writeClosure = (c) => {
+    db.prepare(`UPDATE closures SET status = ?, uat_status = ?, handover_date = ?, closed_at = ?, lessons_learned = ?, last_change = ?, updated_at = ? WHERE project_id = ?`)
+      .run(c.status, c.uatStatus, c.handoverDate, c.closedAt, c.lessonsLearned, c.lastChange ? JSON.stringify(c.lastChange) : null, c.updatedAt, c.projectId);
+    const upd = db.prepare("UPDATE checklist_items SET done = ?, done_at = ? WHERE project_id = ? AND item_code = ?");
+    for (const i of c.checklist) upd.run(i.done ? 1 : 0, i.doneAt, c.projectId, i.itemCode);
+  };
+  const toAudit = (r) => ({
+    eventId: r.event_id, sequence: r.sequence, occurredAt: r.occurred_at, actorId: r.actor_id, actorRole: r.actor_role,
+    action: r.action, entityType: r.entity_type, entityId: r.entity_id, projectId: r.project_id,
+    before: r.before_json ? JSON.parse(r.before_json) : null, after: r.after_json ? JSON.parse(r.after_json) : null,
+    outcome: r.outcome, reason: r.reason, requestId: r.request_id, service: r.service, serviceVersion: r.service_version,
+  });
+
   return {
     getClosure: (projectId) => toClosure(db.prepare("SELECT * FROM closures WHERE project_id = ?").get(projectId)) ?? null,
-    createClosure(projectId, contractEndDate, now) {
+    createClosure(projectId, contractEndDate, now, makeAudit) {
       return tx(() => {
         const n = db.prepare("SELECT COUNT(*) AS n FROM closures").get().n;
         const closureId = `CLS-2026-${String(n + 1).padStart(4, "0")}`;
         insertClosure.run(projectId, closureId, null, contractEndDate, "not_submitted", null, null, null, null, now);
         template.forEach((i, k) => insertItem.run(projectId, i.itemCode, k, i.category, i.label, 0, null));
-        return this.getClosure(projectId);
+        const created = this.getClosure(projectId);
+        insertAudit(makeAudit(created));
+        return created;
       });
     },
-    // Menyimpan perubahan satu closure beserta checklist-nya dalam satu transaksi: gagal berarti tidak ada yang berubah.
-    save(c) {
-      tx(() => {
-        db.prepare(`UPDATE closures SET status = ?, uat_status = ?, handover_date = ?, closed_at = ?, lessons_learned = ?, last_change = ?, updated_at = ? WHERE project_id = ?`)
-          .run(c.status, c.uatStatus, c.handoverDate, c.closedAt, c.lessonsLearned, c.lastChange ? JSON.stringify(c.lastChange) : null, c.updatedAt, c.projectId);
-        const upd = db.prepare("UPDATE checklist_items SET done = ?, done_at = ? WHERE project_id = ? AND item_code = ?");
-        for (const i of c.checklist) upd.run(i.done ? 1 : 0, i.doneAt, c.projectId, i.itemCode);
-      });
+    // Menyimpan perubahan satu closure, checklist-nya, dan catatan auditnya dalam SATU transaksi:
+    // bila penulisan audit gagal, perubahan bisnis ikut dibatalkan (rollback).
+    commit(c, audit) {
+      tx(() => { writeClosure(c); insertAudit(audit); });
+    },
+    listAudit(projectId, { action, limit = 50, order = "asc" } = {}) {
+      const where = action ? "project_id = ? AND action = ?" : "project_id = ?";
+      const args = action ? [projectId, action] : [projectId];
+      const total = db.prepare(`SELECT COUNT(*) AS n FROM audit_events WHERE ${where}`).get(...args).n;
+      const rows = db.prepare(`SELECT * FROM audit_events WHERE ${where} ORDER BY sequence ${order === "desc" ? "DESC" : "ASC"} LIMIT ?`).all(...args, limit);
+      return { total, items: rows.map(toAudit) };
     },
     getReport(projectId, period) {
       const r = db.prepare("SELECT * FROM monthly_reports WHERE project_id = ? AND period = ?").get(projectId, period);

@@ -1,0 +1,305 @@
+
+> d3-pelaporan-penutupan@0.7.0 test
+> node --disable-warning=ExperimentalWarning --test
+
+TAP version 13
+# Subtest: AU-01 perubahan \#1: centang checklist tercatat lengkap dan terhubung ke requestId
+ok 1 - AU-01 perubahan \#1: centang checklist tercatat lengkap dan terhubung ke requestId
+  ---
+  duration_ms: 348.348841
+  type: 'test'
+  ...
+# Subtest: AU-02 perubahan \#2: perubahan status sampai closed tercatat berurutan dengan nilai sebelum dan sesudah
+ok 2 - AU-02 perubahan \#2: perubahan status sampai closed tercatat berurutan dengan nilai sebelum dan sesudah
+  ---
+  duration_ms: 243.645586
+  type: 'test'
+  ...
+# Subtest: AU-03 penolakan: peran tanpa izin dan transisi tidak sah tidak mengubah data dan tidak membuat audit sukses
+ok 3 - AU-03 penolakan: peran tanpa izin dan transisi tidak sah tidak mengubah data dan tidak membuat audit sukses
+  ---
+  duration_ms: 173.268441
+  type: 'test'
+  ...
+# Subtest: AU-04 SQLite: audit terbaca setelah restart; pembaca dibatasi; ubah/hapus ditolak (API 405 dan trigger database)
+ok 4 - AU-04 SQLite: audit terbaca setelah restart; pembaca dibatasi; ubah/hapus ditolak (API 405 dan trigger database)
+  ---
+  duration_ms: 292.389629
+  type: 'test'
+  ...
+# Error: simulasi: penulisan audit gagal
+#     at Object.beforeAuditWrite (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/test/audit.test.js:146:68)
+#     at commitAtomic (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/store.js:34:31)
+#     at Object.commit (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/store.js:59:7)
+#     at file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/app.js:179:11
+#     at file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/app.js:70:46
+#     at Layer.handle [as handle_request] (/tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/node_modules/express/lib/router/layer.js:95:5)
+#     at next (/tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/node_modules/express/lib/router/route.js:149:13)
+#     at guard (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/app.js:65:7)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+# Subtest: AU-05 kegagalan penulisan audit (memori): perubahan dibatalkan (rollback), lalu berhasil setelah pulih
+ok 5 - AU-05 kegagalan penulisan audit (memori): perubahan dibatalkan (rollback), lalu berhasil setelah pulih
+  ---
+  duration_ms: 158.800964
+  type: 'test'
+  ...
+# Error: simulasi: penulisan audit gagal
+#     at Object.beforeAuditWrite (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/test/audit.test.js:146:68)
+#     at insertAudit (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/sqlite-store.js:120:29)
+#     at file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/sqlite-store.js:155:35
+#     at tx (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/sqlite-store.js:80:21)
+#     at Object.commit (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/sqlite-store.js:155:7)
+#     at file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/app.js:179:11
+#     at file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/app.js:70:46
+#     at Layer.handle [as handle_request] (/tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/node_modules/express/lib/router/layer.js:95:5)
+#     at next (/tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/node_modules/express/lib/router/route.js:149:13)
+#     at guard (file:///tmp/claude-0/-home-claude/9705c5cd-e862-5981-9b78-6bafed3d9996/scratchpad/d3work/d3/src/app.js:65:7)
+# Subtest: AU-05 kegagalan penulisan audit (SQLite): perubahan dibatalkan (rollback), lalu berhasil setelah pulih
+ok 6 - AU-05 kegagalan penulisan audit (SQLite): perubahan dibatalkan (rollback), lalu berhasil setelah pulih
+  ---
+  duration_ms: 128.957821
+  type: 'test'
+  ...
+# Subtest: AU-06 permintaan diulang: perubahan, waktu selesai, dan audit tidak ganda
+ok 7 - AU-06 permintaan diulang: perubahan, waktu selesai, dan audit tidak ganda
+  ---
+  duration_ms: 144.241058
+  type: 'test'
+  ...
+# Subtest: audit pembuatan closure: closure.created tercatat dengan nilai sesudah dan before null
+ok 8 - audit pembuatan closure: closure.created tercatat dengan nilai sesudah dan before null
+  ---
+  duration_ms: 107.160512
+  type: 'test'
+  ...
+# Subtest: TC-01 BR-01 berhasil: PM proyek mencentang checklist
+ok 9 - TC-01 BR-01 berhasil: PM proyek mencentang checklist
+  ---
+  duration_ms: 333.736676
+  type: 'test'
+  ...
+# Subtest: TC-02 BR-01 ditolak: PM proyek lain (Sari) ditolak 403 dan data tetap
+ok 10 - TC-02 BR-01 ditolak: PM proyek lain (Sari) ditolak 403 dan data tetap
+  ---
+  duration_ms: 200.321967
+  type: 'test'
+  ...
+# Subtest: TC-03 BR-01 batas: akun berperan PM tetapi nonaktif (Rina) ditolak 403
+ok 11 - TC-03 BR-01 batas: akun berperan PM tetapi nonaktif (Rina) ditolak 403
+  ---
+  duration_ms: 146.684234
+  type: 'test'
+  ...
+# Subtest: TC-04 BR-02 berhasil: 5 dari 5 item selesai dan UAT approved -> ready_to_close
+ok 12 - TC-04 BR-02 berhasil: 5 dari 5 item selesai dan UAT approved -> ready_to_close
+  ---
+  duration_ms: 179.109627
+  type: 'test'
+  ...
+# Subtest: TC-05 BR-02 ditolak: 3 dari 5 item selesai (proyek B) -> 409 CHECKLIST_INCOMPLETE
+ok 13 - TC-05 BR-02 ditolak: 3 dari 5 item selesai (proyek B) -> 409 CHECKLIST_INCOMPLETE
+  ---
+  duration_ms: 135.354724
+  type: 'test'
+  ...
+# Subtest: TC-06 BR-02 batas: tepat 1 item tersisa (CLS-01), UAT approved -> 409 dengan 1 item belum selesai
+ok 14 - TC-06 BR-02 batas: tepat 1 item tersisa (CLS-01), UAT approved -> 409 dengan 1 item belum selesai
+  ---
+  duration_ms: 193.402903
+  type: 'test'
+  ...
+# Subtest: TC-07 BR-03 berhasil: ready_to_close -> approved
+ok 15 - TC-07 BR-03 berhasil: ready_to_close -> approved
+  ---
+  duration_ms: 152.690238
+  type: 'test'
+  ...
+# Subtest: TC-08 BR-03 ditolak: melompat dari ready_to_close ke closed -> 409 INVALID_STATUS_TRANSITION
+ok 16 - TC-08 BR-03 ditolak: melompat dari ready_to_close ke closed -> 409 INVALID_STATUS_TRANSITION
+  ---
+  duration_ms: 203.370193
+  type: 'test'
+  ...
+# Subtest: TC-09 BR-03 batas: setelah closed, mundur ke approved dan ubah checklist ditolak 409
+ok 17 - TC-09 BR-03 batas: setelah closed, mundur ke approved dan ubah checklist ditolak 409
+  ---
+  duration_ms: 171.461662
+  type: 'test'
+  ...
+# Subtest: TC-10 BR-04 berhasil: contractEndDate 2026-12-31 -> 201 dan closure dibuat
+ok 18 - TC-10 BR-04 berhasil: contractEndDate 2026-12-31 -> 201 dan closure dibuat
+  ---
+  duration_ms: 104.649683
+  type: 'test'
+  ...
+# Subtest: TC-11 BR-04 ditolak: contractEndDate 2026-10-24 (sehari sebelum startDate) -> 400, closure tidak dibuat
+ok 19 - TC-11 BR-04 ditolak: contractEndDate 2026-10-24 (sehari sebelum startDate) -> 400, closure tidak dibuat
+  ---
+  duration_ms: 108.158363
+  type: 'test'
+  ...
+# Subtest: TC-12 BR-04 batas: contractEndDate sama persis dengan startDate (2026-10-25) -> 201
+ok 20 - TC-12 BR-04 batas: contractEndDate sama persis dengan startDate (2026-10-25) -> 201
+  ---
+  duration_ms: 86.441745
+  type: 'test'
+  ...
+# Subtest: alur penutupan lengkap sampai ditutup
+ok 21 - alur penutupan lengkap sampai ditutup
+  ---
+  duration_ms: 404.121576
+  type: 'test'
+  ...
+# Subtest: checklist belum lengkap ditolak 409 dan data tidak berubah
+ok 22 - checklist belum lengkap ditolak 409 dan data tidak berubah
+  ---
+  duration_ms: 16.908693
+  type: 'test'
+  ...
+# Subtest: UAT yang belum disetujui menolak ready_to_close (UAT_NOT_APPROVED)
+ok 23 - UAT yang belum disetujui menolak ready_to_close (UAT_NOT_APPROVED)
+  ---
+  duration_ms: 11.797703
+  type: 'test'
+  ...
+# Subtest: transisi melompat ditolak, ulangan idempoten, handoverDate wajib
+ok 24 - transisi melompat ditolak, ulangan idempoten, handoverDate wajib
+  ---
+  duration_ms: 45.441915
+  type: 'test'
+  ...
+# Subtest: masukan tidak valid: status di luar enum, item UAT tanpa uatResult, itemCode tidak dikenal
+ok 25 - masukan tidak valid: status di luar enum, item UAT tanpa uatResult, itemCode tidak dikenal
+  ---
+  duration_ms: 12.807572
+  type: 'test'
+  ...
+# Subtest: akses: 401, 403, 404
+ok 26 - akses: 401, 403, 404
+  ---
+  duration_ms: 15.534406
+  type: 'test'
+  ...
+# Subtest: includeChecklist=false mengembalikan checklist kosong
+ok 27 - includeChecklist=false mengembalikan checklist kosong
+  ---
+  duration_ms: 6.521941
+  type: 'test'
+  ...
+# Subtest: laporan bulanan: data dari mock E-5, period salah, periode tidak ada
+ok 28 - laporan bulanan: data dari mock E-5, period salah, periode tidak ada
+  ---
+  duration_ms: 43.339457
+  type: 'test'
+  ...
+# Subtest: buat closure lalu lihat dan ubah: ID konsisten dan perubahan tersimpan
+ok 29 - buat closure lalu lihat dan ubah: ID konsisten dan perubahan tersimpan
+  ---
+  duration_ms: 329.138655
+  type: 'test'
+  ...
+# Subtest: tanggal kontrak kosong memakai targetEndDate dari D-1
+ok 30 - tanggal kontrak kosong memakai targetEndDate dari D-1
+  ---
+  duration_ms: 165.213639
+  type: 'test'
+  ...
+# Subtest: buat closure ditolak: tanggal sebelum startDate (400), sudah ada (409), bukan PM (403), proyek tak dikenal (404), tanpa token (401)
+ok 31 - buat closure ditolak: tanggal sebelum startDate (400), sudah ada (409), bukan PM (403), proyek tak dikenal (404), tanpa token (401)
+  ---
+  duration_ms: 203.565079
+  type: 'test'
+  ...
+# Subtest: D-1 nyata: ID dipetakan ke ID D-1 dan PM dicocokkan dengan employeeId akun
+ok 32 - D-1 nyata: ID dipetakan ke ID D-1 dan PM dicocokkan dengan employeeId akun
+  ---
+  duration_ms: 274.072505
+  type: 'test'
+  ...
+# Subtest: D-1 tidak dapat dihubungi: D-3 membalas 503 DEPENDENCY_UNAVAILABLE
+ok 33 - D-1 tidak dapat dihubungi: D-3 membalas 503 DEPENDENCY_UNAVAILABLE
+  ---
+  duration_ms: 305.821353
+  type: 'test'
+  ...
+# Subtest: parseProjectMap membaca pasangan uuid=PRJ
+ok 34 - parseProjectMap membaca pasangan uuid=PRJ
+  ---
+  duration_ms: 1.14179
+  type: 'test'
+  ...
+# Subtest: E-5 nyata: field riskIssueId dan impactLevel dipetakan, projectId dan token layanan dipakai
+ok 35 - E-5 nyata: field riskIssueId dan impactLevel dipetakan, projectId dan token layanan dipakai
+  ---
+  duration_ms: 245.344048
+  type: 'test'
+  ...
+# Subtest: E-5 menolak (403/404): D-3 membalas 503 dengan sebab pada pesan
+ok 36 - E-5 menolak (403/404): D-3 membalas 503 dengan sebab pada pesan
+  ---
+  duration_ms: 234.687873
+  type: 'test'
+  ...
+# Subtest: E-5 galat server (500): D-3 membalas 503
+ok 37 - E-5 galat server (500): D-3 membalas 503
+  ---
+  duration_ms: 78.608152
+  type: 'test'
+  ...
+# Subtest: akun nonaktif dengan token yang sah ditolak 403 FORBIDDEN
+ok 38 - akun nonaktif dengan token yang sah ditolak 403 FORBIDDEN
+  ---
+  duration_ms: 258.837587
+  type: 'test'
+  ...
+# Subtest: token dengan klaim akunId yang dipalsukan ditolak 401 (F-1 yang menolak)
+ok 39 - token dengan klaim akunId yang dipalsukan ditolak 401 (F-1 yang menolak)
+  ---
+  duration_ms: 173.912027
+  type: 'test'
+  ...
+# Subtest: F-1 tidak dapat dihubungi: D-3 membalas 503 DEPENDENCY_UNAVAILABLE
+ok 40 - F-1 tidak dapat dihubungi: D-3 membalas 503 DEPENDENCY_UNAVAILABLE
+  ---
+  duration_ms: 77.009001
+  type: 'test'
+  ...
+# Subtest: SQLite: seed dimuat sekali dan alur penutupan tersimpan setelah server dan koneksi ditutup
+ok 41 - SQLite: seed dimuat sekali dan alur penutupan tersimpan setelah server dan koneksi ditutup
+  ---
+  duration_ms: 591.108206
+  type: 'test'
+  ...
+# Subtest: SQLite: penolakan 409 tidak mengubah data, juga setelah dibuka ulang
+ok 42 - SQLite: penolakan 409 tidak mengubah data, juga setelah dibuka ulang
+  ---
+  duration_ms: 146.13798
+  type: 'test'
+  ...
+# Subtest: SQLite: closure baru tersimpan, bernomor lanjutan, dan laporan bulanan terbaca dari database
+ok 43 - SQLite: closure baru tersimpan, bernomor lanjutan, dan laporan bulanan terbaca dari database
+  ---
+  duration_ms: 13.07657
+  type: 'test'
+  ...
+# Subtest: tampilan web dilayani di / dan memuat file pendukung
+ok 44 - tampilan web dilayani di / dan memuat file pendukung
+  ---
+  duration_ms: 244.50271
+  type: 'test'
+  ...
+# Subtest: proyek dan token pada tampilan cocok dengan data seed
+ok 45 - proyek dan token pada tampilan cocok dengan data seed
+  ---
+  duration_ms: 184.7766
+  type: 'test'
+  ...
+1..45
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9517.427453

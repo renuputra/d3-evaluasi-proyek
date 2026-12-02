@@ -1,5 +1,14 @@
 # Change log kontrak API D-3
 
+## 0.7.0 (minggu 9: aturan bisnis dan jejak audit)
+- **Operasi baru API-K03-06 `listAuditEvents`**: `GET /projects/{projectId}/audit-events` (hanya PM proyek; filter `action`, `limit`, `order`). Hanya baca; PATCH/PUT/POST/DELETE dibalas 405.
+- **Jejak audit** untuk `closure.created`, `checklist.updated`, `closure.status_changed` (hanya perubahan yang berhasil): eventId, waktu server (+07:00), actorId dan peran dari F-1, aksi, objek, nilai sebelum/sesudah, hasil, alasan (`note`/`evidenceNote`), requestId, nama dan versi layanan. Data dan audit ditulis dalam satu transaksi (rollback bila audit gagal). Tabel SQLite `audit_events` append-only (trigger menolak UPDATE dan DELETE).
+- **requestId**: header `X-Request-Id` diterima (bila wajar) atau dibuat, dikembalikan pada respons, dicatat di log akses (`[akses] {...}`) dan di setiap peristiwa audit.
+- **Perbaikan (BUG-W9-01)**: permintaan checklist yang diulang dengan isi sama tidak lagi mengubah `doneAt`/`updatedAt` (v0.6.0 menimpanya dengan waktu pengulangan). Sekarang dibalas 200 tanpa perubahan data dan tanpa audit baru, sama seperti pengulangan status.
+- Penyimpanan memori kini mengembalikan salinan dan baru berubah saat `commit` berhasil.
+- Tes baru: `test/business-rules.test.js` (TC-01 sampai TC-12, empat aturan) dan `test/audit.test.js` (AU-01 sampai AU-06). Total 45 tes. Skrip `npm run bukti:w9` membuat paket bukti di `bukti/minggu9/`.
+- Kompatibilitas: operasi 01 sampai 05 tidak berubah bentuk; menambah header respons `X-Request-Id`.
+
 ## 0.6.0
 - Database SQLite opsional (npm run start:db, DB_FILE): closure, checklist, dan laporan bulanan tahan restart; npm run db:reset mengembalikan data awal. Mode memori tetap bawaan.
 - Node minimal 22.13 (node:sqlite). Tes baru test/sqlite.test.js (25 tes).

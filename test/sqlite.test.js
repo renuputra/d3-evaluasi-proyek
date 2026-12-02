@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSqliteStore } from "../src/sqlite-store.js";
-import { startAll, call, A, B } from "../testlib/helpers.js";
+import { startAll, call, A, B, fakeAudit } from "../testlib/helpers.js";
 
 const tmp = () => join(mkdtempSync(join(tmpdir(), "d3-db-")), "d3.sqlite");
 
@@ -59,7 +59,7 @@ test("SQLite: closure baru tersimpan, bernomor lanjutan, dan laporan bulanan ter
   const C = "01924b1e-7f32-7a81-9b12-45e8a1234569";
   try {
     assert.equal(store.getClosure(C), null);
-    const c = store.createClosure(C, "2027-01-31", "2026-11-11T10:00:00+07:00");
+    const c = store.createClosure(C, "2027-01-31", "2026-11-11T10:00:00+07:00", (cl) => ({ ...fakeAudit, entityId: cl.closureId, projectId: C }));
     assert.equal(c.closureId, "CLS-2026-0003");
     assert.equal(c.checklist.length, 5);
     assert.equal(store.getReport(A, "2026-10").reportId, "RPT-2026-014-2026-10");

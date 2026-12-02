@@ -215,3 +215,15 @@ npm run start:db
 - Sebelum `npm run demo`, jalankan `npm run db:reset` agar demo mulai dari data awal.
 - Perilaku API sama dengan mode memori; perubahan satu closure (status, checklist, UAT) disimpan dalam satu transaksi.
 - Mengapa SQLite: satu berkas tanpa server database, tanpa paket tambahan (`node:sqlite` bawaan Node 22.13+), dan mudah diulang oleh reviewer.
+
+## Aturan bisnis dan jejak audit (minggu 9)
+
+Aturan yang diuji (12 kasus, `test/business-rules.test.js`): BR-01 hanya PM proyek yang aktif boleh mengubah closure; BR-02 `ready_to_close` hanya bila semua checklist selesai dan UAT approved; BR-03 status berurutan dan `closed` final; BR-04 tanggal kontrak tidak boleh sebelum `startDate`.
+
+Jejak audit (`test/audit.test.js`, AU-01 sampai AU-06): setiap perubahan berhasil ditulis ke tabel `audit_events` bersama perubahan datanya dalam satu transaksi. Baca lewat `GET /api/v1/projects/{projectId}/audit-events` (PM proyek saja; `?action=closure.status_changed&limit=10&order=desc`). Penolakan (401/403/409) tidak masuk audit; terlihat pada log akses di terminal server (`[akses] {...}`) dengan `requestId` yang sama (kirim header `X-Request-Id` sendiri agar mudah dicari).
+
+```bash
+npm test            # 45 tes, termasuk TC-01..TC-12 dan AU-01..AU-06
+npm run bukti:w9    # menjalankan skenario dan menulis bukti/minggu9/*.md (token disamarkan)
+npm run start:db    # audit tetap ada setelah server dimatikan (berkas data/d3.sqlite)
+```

@@ -33,7 +33,7 @@ const dbArg = process.argv.indexOf("--db");
 const dbFile = (dbArg > -1 ? process.argv[dbArg + 1] : undefined) ?? process.env.DB_FILE;
 const store = dbFile ? createSqliteStore(dbFile) : createStore();
 
-createApp({ sources, sourceInfo, store }).listen(port, () => {
+createApp({ sources, sourceInfo, store, accessLog: (e) => console.log(`[akses] ${JSON.stringify(e)}`) }).listen(port, () => {
   console.log(`Layanan D-3 aktif di http://localhost:${port}/api/v1`);
   console.log(dbFile
     ? `Data disimpan di database SQLite: ${dbFile} (tetap ada setelah server dimatikan; npm run db:reset untuk mengembalikan data awal).`

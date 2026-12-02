@@ -5,12 +5,30 @@ import { ApiError } from "./errors.js";
 import { createStore, checklistProgress, checklistTargetDate } from "./store.js";
 import { addDays, nowWib } from "./clock.js";
 import { accounts, TOKENS } from "./demo-tokens.js";
+import { randomUUID } from "node:crypto";
+import { buildAuditEvent, snapshotClosure, snapshotItem } from "./audit.js";
 
 const SPEC = fileURLToPath(new URL("../openapi.yaml", import.meta.url));
 const STATUS_ORDER = [null, "ready_to_close", "approved", "handed_over", "closed"];
 
-export function createApp({ sources, store = createStore(), clock = nowWib, sourceInfo = [{ name: "F-1", mode: "mock" }, { name: "D-1", mode: "mock" }, { name: "E-5", mode: "mock" }] }) {
+// accessLog: fungsi yang menerima satu baris log (objek) per permintaan /api/v1; kosong = tidak mencatat.
+export function createApp({ sources, store = createStore(), clock = nowWib, accessLog = null, sourceInfo = [{ name: "F-1", mode: "mock" }, { name: "D-1", mode: "mock" }, { name: "E-5", mode: "mock" }] }) {
   const app = express();
+
+  // requestId: dipakai ulang dari header X-Request-Id bila wajar, kalau tidak dibuat baru. Dikembalikan di header respons,
+  // dicatat pada log akses, dan disimpan pada setiap peristiwa audit sebagai korelasi.
+  app.use((req, res, next) => {
+    const given = req.get("X-Request-Id");
+    req.id = given && /^[A-Za-z0-9._-]{1,64}$/.test(given) ? given : `req-${randomUUID().slice(0, 8)}`;
+    res.set("X-Request-Id", req.id);
+    if (accessLog && req.path.startsWith("/api/")) {
+      res.on("finish", () => accessLog({
+        time: clock(), requestId: req.id, method: req.method, path: req.originalUrl.split("?")[0],
+        status: res.statusCode, actorId: req.identity?.accountId ?? null, errorCode: res.locals.errorCode ?? null,
+      }));
+    }
+    next();
+  });
   app.use(express.json());
 
   // Tampilan web (berkas statis di folder public/), dilayani sebelum validator kontrak karena bukan bagian dari API.
@@ -114,7 +132,11 @@ export function createApp({ sources, store = createStore(), clock = nowWib, sour
         { field: "contractEndDate", reason: `Tidak boleh sebelum startDate proyek (${req.project.startDate})` },
       ]);
     }
-    const created = store.createClosure(projectId, contractEndDate, clock());
+    const now = clock();
+    const created = store.createClosure(projectId, contractEndDate, now, (c) => buildAuditEvent({
+      now, req, action: "closure.created", entityType: "closure", entityId: c.closureId,
+      before: null, after: { ...snapshotClosure(c), contractEndDate: c.contractEndDate },
+    }));
     res.status(201).json(closureView(created, true));
   }));
 
@@ -134,22 +156,31 @@ export function createApp({ sources, store = createStore(), clock = nowWib, sour
     if (item.category === "uat_approval" && !uatResult) {
       throw new ApiError(400, "VALIDATION_ERROR", "Isi request tidak valid", [{ field: "uatResult", reason: "Wajib diisi untuk item UAT" }]);
     }
-    const now = clock();
-    item.done = done;
-    item.doneAt = done ? now : null;
-    if (item.category === "uat_approval") closure.uatStatus = uatResult; // UAT disetujui klien secara offline, dicatat manual oleh PM
-    closure.updatedAt = now;
-    store.save(closure);
-    res.json({
+    const progressBody = (u) => ({
       itemCode: item.itemCode,
       category: item.category,
       done: item.done,
       doneAt: item.doneAt,
-      uatResult: item.category === "uat_approval" ? uatResult : null,
+      uatResult: item.category === "uat_approval" ? closure.uatStatus === "not_submitted" ? null : closure.uatStatus : null,
       checklistProgress: checklistProgress(closure),
       updatedBy: req.identity.accountId,
-      updatedAt: now,
+      updatedAt: u,
     });
+    // Permintaan diulang dengan isi yang sama: tidak ada perubahan bisnis, jadi data, waktu selesai, dan audit tidak berubah.
+    const unchanged = item.done === done && (item.category !== "uat_approval" || closure.uatStatus === uatResult);
+    if (unchanged) return res.json(progressBody(closure.updatedAt));
+
+    const now = clock();
+    const before = snapshotItem(item, closure);
+    item.done = done;
+    item.doneAt = done ? now : null;
+    if (item.category === "uat_approval") closure.uatStatus = uatResult; // UAT disetujui klien secara offline, dicatat manual oleh PM
+    closure.updatedAt = now;
+    store.commit(closure, buildAuditEvent({
+      now, req, action: "checklist.updated", entityType: "checklist_item", entityId: `${closure.closureId}:${item.itemCode}`,
+      before, after: snapshotItem(item, closure), reason: req.body.evidenceNote ?? null,
+    }));
+    res.json(progressBody(now));
   }));
 
   // API-K03-04 updateClosureStatus
@@ -186,13 +217,25 @@ export function createApp({ sources, store = createStore(), clock = nowWib, sour
     }
 
     const now = clock();
+    const before = snapshotClosure(closure);
     closure.lastChange = { previousStatus: closure.status, changedBy: req.identity.accountId, changedAt: now };
     closure.status = targetStatus;
     if (targetStatus === "handed_over") closure.handoverDate = handoverDate;
     if (targetStatus === "closed") closure.closedAt = now;
     closure.updatedAt = now;
-    store.save(closure);
+    store.commit(closure, buildAuditEvent({
+      now, req, action: "closure.status_changed", entityType: "closure", entityId: closure.closureId,
+      before, after: snapshotClosure(closure), reason: req.body.note ?? null,
+    }));
     res.json(view(closure));
+  }));
+
+  // API-K03-06 listAuditEvents: PM proyek membaca jejak audit proyeknya. Tidak ada operasi ubah atau hapus.
+  router.get("/projects/:projectId/audit-events", guard, handle(async (req, res) => {
+    const { projectId } = req.params;
+    const { action, limit, order } = req.query;
+    const { total, items } = store.listAudit(projectId, { action, limit, order });
+    res.json({ projectId, total, items });
   }));
 
   app.use("/api/v1", router);
@@ -200,6 +243,7 @@ export function createApp({ sources, store = createStore(), clock = nowWib, sour
   // Penanganan kesalahan: semua dibalas dalam bentuk { code, message, details? }.
   app.use((err, req, res, next) => {
     if (err instanceof ApiError) {
+      res.locals.errorCode = err.code;
       return res.status(err.status).json({ code: err.code, message: err.message, ...(err.details && { details: err.details }) });
     }
     const status = err.status ?? 500;
@@ -209,13 +253,15 @@ export function createApp({ sources, store = createStore(), clock = nowWib, sour
         reason: e.message ?? "tidak valid",
       }));
       const isPeriod = details.some((d) => d.field === "period");
+      res.locals.errorCode = isPeriod ? "INVALID_PERIOD" : "VALIDATION_ERROR";
       return res.status(400).json({
         code: isPeriod ? "INVALID_PERIOD" : "VALIDATION_ERROR",
         message: isPeriod ? "Format period harus YYYY-MM" : "Isi request tidak valid",
         details,
       });
     }
-    if (status === 404) return res.status(404).json({ code: "NOT_FOUND", message: "Endpoint tidak ditemukan" });
+    if (status === 404) { res.locals.errorCode = "NOT_FOUND"; return res.status(404).json({ code: "NOT_FOUND", message: "Endpoint tidak ditemukan" }); }
+    if (status === 405) { res.locals.errorCode = "METHOD_NOT_ALLOWED"; return res.status(405).json({ code: "METHOD_NOT_ALLOWED", message: "Metode tidak diizinkan pada endpoint ini" }); }
     console.error(err);
     res.status(500).type("text/plain").send("Kesalahan server");
   });

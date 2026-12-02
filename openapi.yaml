@@ -1,10 +1,10 @@
-# Kontrak API D-3 (Pelaporan, penutupan, dan evaluasi proyek) - v0.5.0
+# Kontrak API D-3 (Pelaporan, penutupan, dan evaluasi proyek) - v0.7.0
 openapi: 3.0.3
 info:
   title: API Pelaporan, Penutupan, dan Evaluasi Proyek (D-3)
-  version: 0.5.0
+  version: 0.7.0
   description: 'Kontrak API modul D-3 (Kelas D, Kelompok 3) pada ERP PT Anaheim Nimbus Universal. Versi awal: laporan
-    bulanan, status closure, checklist closing, dan alur status closure. Semua data pada contoh adalah fiktif. Perubahan
+    bulanan, status closure, checklist closing, alur status closure, dan jejak audit perubahan. Semua data pada contoh adalah fiktif. Perubahan
     dari v0.1.0 ada di CHANGELOG.md.'
 servers:
 - url: http://localhost:3003/api/v1
@@ -14,6 +14,8 @@ tags:
   description: Laporan bulanan proyek (FTR-D3-01)
 - name: closure
   description: Checklist, UAT, dan status penutupan proyek (FTR-D3-02, FTR-D3-03)
+- name: audit
+  description: Jejak audit perubahan penting (hanya baca)
 security:
 - bearerAuth: []
 paths:
@@ -486,6 +488,59 @@ paths:
                   value:
                     code: UAT_NOT_APPROVED
                     message: UAT belum disetujui klien
+  /projects/{projectId}/audit-events:
+    get:
+      operationId: listAuditEvents
+      tags:
+      - audit
+      summary: Baca jejak audit perubahan closure suatu proyek (API-K03-06)
+      description: 'Hanya PM proyek terkait. Isi: pembuatan closure, perubahan checklist/UAT, dan perubahan status closure
+        yang BERHASIL. Percobaan yang ditolak tidak dicatat di sini (ada pada log akses, requestId sama). Catatan hanya
+        dapat ditambah oleh aplikasi; tidak ada operasi ubah atau hapus (PATCH/PUT/DELETE dibalas 405).'
+      parameters:
+      - $ref: '#/components/parameters/ProjectId'
+      - name: action
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/AuditAction'
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      - name: order
+        in: query
+        required: false
+        description: asc = kronologis (terlama dulu, bawaan); desc = terbaru dulu
+        schema:
+          type: string
+          enum:
+          - asc
+          - desc
+          default: asc
+      responses:
+        '200':
+          description: Daftar peristiwa audit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          description: Proyek tidak ditemukan
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
 components:
   securitySchemes:
     bearerAuth:
@@ -554,6 +609,97 @@ components:
                 code: FORBIDDEN
                 message: Pengguna bukan PM proyek ini
   schemas:
+    AuditAction:
+      type: string
+      enum:
+      - closure.created
+      - checklist.updated
+      - closure.status_changed
+    AuditEvent:
+      type: object
+      required:
+      - eventId
+      - sequence
+      - occurredAt
+      - actorId
+      - actorRole
+      - action
+      - entityType
+      - entityId
+      - projectId
+      - outcome
+      - requestId
+      - service
+      - serviceVersion
+      properties:
+        eventId:
+          type: string
+          description: ID unik peristiwa (AUD-uuid)
+        sequence:
+          type: integer
+          description: Nomor urut penambahan; menjadi urutan baca yang stabil
+        occurredAt:
+          type: string
+          format: date-time
+          description: Waktu server, ISO 8601 dengan offset +07:00
+        actorId:
+          type: string
+          description: accountId F-1 pelaku (dari identitas terautentikasi, bukan dari isi request)
+        actorRole:
+          type: string
+        action:
+          $ref: '#/components/schemas/AuditAction'
+        entityType:
+          type: string
+          enum:
+          - closure
+          - checklist_item
+        entityId:
+          type: string
+          description: closureId, atau closureId:itemCode untuk item checklist
+        projectId:
+          type: string
+        before:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Nilai relevan sebelum perubahan (null untuk pembuatan)
+        after:
+          type: object
+          nullable: true
+          additionalProperties: true
+          description: Nilai relevan sesudah perubahan
+        outcome:
+          type: string
+          enum:
+          - success
+        reason:
+          type: string
+          nullable: true
+          description: note (status) atau evidenceNote (checklist) dari PM
+        requestId:
+          type: string
+          description: Sama dengan header X-Request-Id respons dan log akses
+        service:
+          type: string
+        serviceVersion:
+          type: string
+    AuditEventList:
+      type: object
+      required:
+      - projectId
+      - total
+      - items
+      properties:
+        projectId:
+          type: string
+        total:
+          type: integer
+          description: Jumlah peristiwa yang cocok dengan filter (sebelum limit)
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
     ErrorDetail:
       type: object
       required:
