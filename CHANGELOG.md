@@ -1,5 +1,15 @@
 # Change log kontrak API D-3
 
+## 0.7.2 (perbaikan tampilan dan cek F-1)
+- Kontrak API tetap 0.7.0 (tidak ada perubahan endpoint).
+- **Perbaikan tampilan**: tombol "Deliverable akhir" pada checklist memanjang ke bawah karena kelas CSS `.side` (sidebar) terpakai juga untuk kolom aksi item checklist. Kolom aksi sekarang memakai kelas `.item-actions`.
+- Panel "Sumber data" (label mock/nyata) dihapus dari tampilan web. Endpoint `GET /demo/sources` tetap ada karena dipakai skrip bukti.
+- Skrip baru `npm run cek:f1` untuk memeriksa apakah F-1 (alamat `F1_BASE_URL`) membalas sesuai API-F1-01.
+
+## 0.7.1 (minggu 10: bukti integrasi domain)
+- Tidak ada perubahan kontrak API. Skrip baru `scripts/bukti-minggu10.js` (`npm run bukti:w10`): menjalankan skenario INT-01 (alur D-1 dan E-5 sampai laporan), INT-02 (ditolak dan gagal), INT-03 (perubahan data sumber, dua snapshot), dan INT-04 (ubah checklist sampai audit, opsional `--tulis`) terhadap D-3 yang sedang berjalan, lalu mencocokkan hasilnya dengan respons langsung produsen. Label mode (nyata atau mock) diambil dari endpoint /demo/sources.
+- README: keterangan versi diperbarui dan bagian "Bukti integrasi minggu 10".
+
 ## 0.7.0 (minggu 9: aturan bisnis dan jejak audit)
 - **Operasi baru API-K03-06 `listAuditEvents`**: `GET /projects/{projectId}/audit-events` (hanya PM proyek; filter `action`, `limit`, `order`). Hanya baca; PATCH/PUT/POST/DELETE dibalas 405.
 - **Jejak audit** untuk `closure.created`, `checklist.updated`, `closure.status_changed` (hanya perubahan yang berhasil): eventId, waktu server (+07:00), actorId dan peran dari F-1, aksi, objek, nilai sebelum/sesudah, hasil, alasan (`note`/`evidenceNote`), requestId, nama dan versi layanan. Data dan audit ditulis dalam satu transaksi (rollback bila audit gagal). Tabel SQLite `audit_events` append-only (trigger menolak UPDATE dan DELETE).

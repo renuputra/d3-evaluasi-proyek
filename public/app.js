@@ -107,7 +107,7 @@ function renderClosure() {
     return `<li>
       <button class="check" data-code="${esc(it.itemCode)}" data-done="${it.done}" aria-pressed="${it.done}" aria-label="${esc(it.label)}" ${closed || uat ? "disabled" : ""}>${it.done ? "✓" : ""}</button>
       <div><div class="label">${esc(it.label)}</div><div class="sub">${esc(it.itemCode)}${sub ? " · " + esc(sub) : ""}</div></div>
-      <div class="side">${controls}</div></li>`;
+      <div class="item-actions">${controls}</div></li>`;
   }).join("");
 
   el.innerHTML = `
@@ -301,13 +301,6 @@ function renderAccount() {
   $("#user").value = state.token;
 }
 
-async function renderSources() {
-  try {
-    const list = await (await fetch("/demo/sources")).json();
-    $("#sources").innerHTML = list.map((s) => `<li><span class="dot ${esc(s.mode)}"></span><span>${esc(s.name)}</span><span>${esc(s.mode)}</span></li>`).join("");
-  } catch { $("#sources").innerHTML = ""; }
-}
-
 function show(view, tab) {
   clearBanner();
   state.view = view;
@@ -379,5 +372,4 @@ $("#panel-closure").addEventListener("click", (e) => {
 
 renderLog();
 renderAccount();
-renderSources();
 show("dashboard");

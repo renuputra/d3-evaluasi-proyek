@@ -1,7 +1,7 @@
 # Audit tetap ada setelah restart, hak baca, dan ubah/hapus ditolak (AU-04)
 
-- Dibuat: 2026-12-02T20:23:42+07:00 (WIB, jam server)
-- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: 8f61ccc5a0ba641b4c1b628ddd2b90c0dc00669d
+- Dibuat: 2026-12-01T13:56:56+07:00 (WIB, jam server)
+- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: (tidak tersedia: bukan repo git)
 - Mode: F-1, D-1, E-5 = MOCK (fiktif); penyimpanan SQLite sementara
 - Token disamarkan; semua data fiktif
 
@@ -14,16 +14,16 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/audit-events
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
+Respons **HTTP 200**, header X-Request-Id: `req-5f8216c5`
 ```json
 {
   "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234567",
   "total": 9,
   "items": [
     {
-      "eventId": "AUD-08b89439-c938-480d-91b4-f56b938e80cd",
+      "eventId": "AUD-581db685-701c-4a68-90d6-fb7f18022e4f",
       "sequence": 1,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -37,7 +37,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-02T20:23:43+07:00",
+        "doneAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "not_submitted"
       },
       "outcome": "success",
@@ -47,9 +47,9 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-4a96fa68-fb7a-4668-bffa-dc65f6034912",
+      "eventId": "AUD-065742f2-ebb8-4509-83a6-bc67d4518045",
       "sequence": 2,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -63,19 +63,19 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-02T20:23:43+07:00",
+        "doneAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "not_submitted"
       },
       "outcome": "success",
       "reason": null,
-      "requestId": "req-51f1e433",
+      "requestId": "req-76c9910e",
       "service": "d3-pelaporan-penutupan",
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-b8cef9c6-ac97-4325-9216-90c901437a5c",
+      "eventId": "AUD-db30c4be-32ad-4aad-b487-ad6f3dd306e8",
       "sequence": 3,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -89,19 +89,19 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-02T20:23:43+07:00",
+        "doneAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "not_submitted"
       },
       "outcome": "success",
       "reason": null,
-      "requestId": "req-31e684b7",
+      "requestId": "req-f49d1074",
       "service": "d3-pelaporan-penutupan",
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-f73f171b-cacb-42bf-8bf9-eb312209dc60",
+      "eventId": "AUD-62c41f1e-2dea-4832-a2c9-ac1294ad2b14",
       "sequence": 4,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -115,19 +115,19 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-02T20:23:43+07:00",
+        "doneAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "not_submitted"
       },
       "outcome": "success",
       "reason": null,
-      "requestId": "req-827a585b",
+      "requestId": "req-6aba7d0d",
       "service": "d3-pelaporan-penutupan",
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-33ac286f-ae09-4c63-99b2-2b3ad5285031",
+      "eventId": "AUD-609c727e-a15a-4ae5-bec6-5e4df80c7b5c",
       "sequence": 5,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -141,19 +141,19 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-02T20:23:43+07:00",
+        "doneAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "approved"
       },
       "outcome": "success",
       "reason": null,
-      "requestId": "req-5ce1c143",
+      "requestId": "req-fbcae47f",
       "service": "d3-pelaporan-penutupan",
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-ac102141-04e3-4d03-9900-578d4f2564c8",
+      "eventId": "AUD-6b3c7c6f-ef6a-4603-932c-8a3f74fd91a3",
       "sequence": 6,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "closure.status_changed",
@@ -179,9 +179,9 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-220c6e4e-2e3a-404b-bc5d-cbe16a5bbf65",
+      "eventId": "AUD-315f17e4-7806-4fb5-b23f-60f338db9f11",
       "sequence": 7,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "closure.status_changed",
@@ -207,9 +207,9 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-c308e45c-5783-47b0-8b41-508d78d70e80",
+      "eventId": "AUD-f48608a1-90a3-4de3-b53b-6b6b7f1cd2c6",
       "sequence": 8,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "closure.status_changed",
@@ -235,9 +235,9 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       "serviceVersion": "0.7.0"
     },
     {
-      "eventId": "AUD-0b196887-f2a9-48da-8b87-8f08ec4f32d0",
+      "eventId": "AUD-3422417a-2ea0-40ab-b973-669bb78e0107",
       "sequence": 9,
-      "occurredAt": "2026-12-02T20:23:43+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "closure.status_changed",
@@ -253,7 +253,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-48e19d6f`
       "after": {
         "status": "closed",
         "handoverDate": "2026-12-01",
-        "closedAt": "2026-12-02T20:23:43+07:00",
+        "closedAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "approved"
       },
       "outcome": "success",
@@ -275,7 +275,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/audit-events
 Authorization: Bearer *** (Sari Contoh (PM, active))
 ```
 
-Respons **HTTP 403**, header X-Request-Id: `req-f513d0f8`
+Respons **HTTP 403**, header X-Request-Id: `req-74961a89`
 ```json
 {
   "code": "FORBIDDEN",
@@ -290,7 +290,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/audit-events
 Authorization: Bearer *** (Budi Contoh (SPECIALIST, active))
 ```
 
-Respons **HTTP 403**, header X-Request-Id: `req-47220da4`
+Respons **HTTP 403**, header X-Request-Id: `req-550ae429`
 ```json
 {
   "code": "FORBIDDEN",
@@ -305,7 +305,7 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/audit-events
 Authorization: (tidak ada)
 ```
 
-Respons **HTTP 401**, header X-Request-Id: `req-55d5f6d7`
+Respons **HTTP 401**, header X-Request-Id: `req-6c705934`
 ```json
 {
   "code": "UNAUTHORIZED",
@@ -324,7 +324,7 @@ Isi permintaan:
 {}
 ```
 
-Respons **HTTP 405**, header X-Request-Id: `req-cddfa414`
+Respons **HTTP 405**, header X-Request-Id: `req-f9735629`
 ```json
 {
   "code": "METHOD_NOT_ALLOWED",
@@ -339,7 +339,7 @@ DELETE /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234567/audit-events
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 405**, header X-Request-Id: `req-b21cc481`
+Respons **HTTP 405**, header X-Request-Id: `req-183b3648`
 ```json
 {
   "code": "METHOD_NOT_ALLOWED",

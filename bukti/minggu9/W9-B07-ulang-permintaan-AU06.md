@@ -1,7 +1,7 @@
 # Permintaan diulang tidak menggandakan perubahan maupun audit (AU-06)
 
-- Dibuat: 2026-12-02T20:23:42+07:00 (WIB, jam server)
-- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: 8f61ccc5a0ba641b4c1b628ddd2b90c0dc00669d
+- Dibuat: 2026-12-01T13:56:56+07:00 (WIB, jam server)
+- Aplikasi: d3-pelaporan-penutupan v0.7.0; commit: (tidak tersedia: bukan repo git)
 - Mode: F-1, D-1, E-5 = MOCK (fiktif); penyimpanan SQLite sementara
 - Token disamarkan; semua data fiktif
 
@@ -27,11 +27,11 @@ Respons **HTTP 200**, header X-Request-Id: `REQ-W9-AU06-a`
   "itemCode": "HND-01",
   "category": "handover",
   "done": true,
-  "doneAt": "2026-12-02T20:23:44+07:00",
+  "doneAt": "2026-12-01T13:56:56+07:00",
   "uatResult": null,
   "checklistProgress": 80,
   "updatedBy": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
-  "updatedAt": "2026-12-02T20:23:44+07:00"
+  "updatedAt": "2026-12-01T13:56:56+07:00"
 }
 ```
 
@@ -55,11 +55,11 @@ Respons **HTTP 200**, header X-Request-Id: `REQ-W9-AU06-b`
   "itemCode": "HND-01",
   "category": "handover",
   "done": true,
-  "doneAt": "2026-12-02T20:23:44+07:00",
+  "doneAt": "2026-12-01T13:56:56+07:00",
   "uatResult": null,
   "checklistProgress": 80,
   "updatedBy": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
-  "updatedAt": "2026-12-02T20:23:44+07:00"
+  "updatedAt": "2026-12-01T13:56:56+07:00"
 }
 ```
 
@@ -70,16 +70,16 @@ GET /api/v1/projects/01924b1e-7f32-7a81-9b12-45e8a1234568/audit-events
 Authorization: Bearer *** (Dwi Contoh (PM, active))
 ```
 
-Respons **HTTP 200**, header X-Request-Id: `req-6745ce06`
+Respons **HTTP 200**, header X-Request-Id: `req-921fe059`
 ```json
 {
   "projectId": "01924b1e-7f32-7a81-9b12-45e8a1234568",
   "total": 1,
   "items": [
     {
-      "eventId": "AUD-072e7045-48b9-432a-9e84-03cb35fd4c3b",
+      "eventId": "AUD-afffd857-470c-449f-b0e8-e228f3f3fd33",
       "sequence": 10,
-      "occurredAt": "2026-12-02T20:23:44+07:00",
+      "occurredAt": "2026-12-01T13:56:56+07:00",
       "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
       "actorRole": "PM",
       "action": "checklist.updated",
@@ -93,7 +93,7 @@ Respons **HTTP 200**, header X-Request-Id: `req-6745ce06`
       },
       "after": {
         "done": true,
-        "doneAt": "2026-12-02T20:23:44+07:00",
+        "doneAt": "2026-12-01T13:56:56+07:00",
         "uatStatus": "not_submitted"
       },
       "outcome": "success",
@@ -106,5 +106,5 @@ Respons **HTTP 200**, header X-Request-Id: `req-6745ce06`
 }
 ```
 
-Hasil: doneAt sama = true (2026-12-02T20:23:44+07:00); jumlah audit = 1 (tidak bertambah).
+Hasil: doneAt sama = true (2026-12-01T13:56:56+07:00); jumlah audit = 1 (tidak bertambah).
 

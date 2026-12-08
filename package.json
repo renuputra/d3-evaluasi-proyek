@@ -1,6 +1,6 @@
 {
   "name": "d3-pelaporan-penutupan",
-  "version": "0.7.0",
+  "version": "0.7.2",
   "description": "Layanan D-3 (Pelaporan, penutupan, dan evaluasi proyek) - ERP PT Anaheim Nimbus Universal. Demo alur lokal pertama dengan mock F-1, D-1, dan E-5. Semua data fiktif.",
   "private": true,
   "type": "module",
@@ -16,7 +16,9 @@
     "test": "node --disable-warning=ExperimentalWarning --test",
     "start:db": "node --disable-warning=ExperimentalWarning src/server.js --db data/d3.sqlite",
     "db:reset": "node scripts/db-reset.js",
-    "bukti:w9": "node --disable-warning=ExperimentalWarning scripts/bukti-minggu9.js"
+    "bukti:w9": "node --disable-warning=ExperimentalWarning scripts/bukti-minggu9.js",
+    "bukti:w10": "node --disable-warning=ExperimentalWarning --env-file=.env scripts/bukti-minggu10.js",
+    "cek:f1": "node --env-file=.env scripts/cek-f1.js"
   },
   "dependencies": {
     "express": "^4.21.2",

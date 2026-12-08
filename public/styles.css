@@ -56,14 +56,6 @@ button, select, input { font: inherit; color: inherit; }
 .nav[aria-current="page"] { background: var(--navy-2); color: #fff; box-shadow: inset 3px 0 0 var(--kobalt-lite); }
 .side-fill { flex: 1; }
 
-.sources { border: 1px solid var(--navy-line); border-radius: 12px; padding: 12px 14px; background: var(--navy-2); }
-.sources h2 { margin: 0 0 8px; font-size: .875rem; color: #fff; }
-.sources ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; font-size: .875rem; }
-.sources li { display: flex; align-items: center; gap: 8px; }
-.sources li span:last-child { margin-left: auto; color: var(--navy-soft); }
-.sources .dot { width: 9px; height: 9px; border-radius: 50%; background: #e0a526; flex: none; }
-.sources .dot.nyata { background: #3ec17a; }
-.sources p { margin: 0; font-size: .75rem; color: var(--navy-soft); }
 
 .account { border-top: 1px solid var(--navy-line); padding-top: 14px; display: grid; gap: 10px; }
 .who { display: flex; align-items: center; gap: 10px; }
@@ -194,7 +186,7 @@ tr.muted td { color: var(--ink-soft); }
 .check:disabled { cursor: not-allowed; opacity: .55; }
 .items .label { font-weight: 500; }
 .items .sub { color: var(--ink-soft); font-size: .8125rem; }
-.items .side { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.items .item-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
 
 .btn {
   min-height: 40px; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper);
@@ -240,7 +232,7 @@ ul.plain { margin: 0; padding-left: 20px; }
 @media (max-width: 900px) {
   .shell { grid-template-columns: 1fr; }
   .side { position: static; height: auto; flex-direction: column; gap: 12px; padding: 14px 16px; }
-  .side-fill, .sources, .side-title { display: none; }
+  .side-fill, .side-title { display: none; }
   .side-brand { padding-bottom: 12px; }
   .side-nav { grid-auto-flow: column; grid-auto-columns: 1fr; overflow-x: auto; }
   .nav { padding: 9px 10px; font-size: .875rem; white-space: nowrap; }
@@ -254,7 +246,7 @@ ul.plain { margin: 0; padding-left: 20px; }
   .cards { grid-template-columns: 1fr; }
   .cols { grid-template-columns: 1fr; }
   .items li { grid-template-columns: 28px 1fr; }
-  .items .side { grid-column: 2; justify-content: flex-start; }
+  .items .item-actions { grid-column: 2; justify-content: flex-start; }
   .track .name { font-size: .8125rem; }
   .track .dot { width: 34px; height: 34px; }
   .track li::before { top: 15px; }
