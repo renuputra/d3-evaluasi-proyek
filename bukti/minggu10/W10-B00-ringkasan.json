@@ -1,0 +1,140 @@
+{
+  "scenarios": {
+    "INT-01": {
+      "status": "Lulus",
+      "http": {
+        "d1": 200,
+        "closure": 200,
+        "report": 200,
+        "e5": 200
+      },
+      "e5Items": 3,
+      "d3Items": 3,
+      "match": true,
+      "reportId": "RPT-2026-014-2026-10",
+      "reportStatus": "draft",
+      "risks": 2,
+      "issues": 1,
+      "progressPercent": null,
+      "e5GeneratedAt": "2026-12-09T06:15:34Z",
+      "items": [
+        {
+          "type": "RISK",
+          "id": "55555555-5555-4555-8555-000000000001",
+          "title": "Klien terlambat memberi data uji",
+          "level": "MEDIUM",
+          "status": "OPEN"
+        },
+        {
+          "type": "ISSUE",
+          "id": "55555555-5555-4555-8555-000000000002",
+          "title": "Server uji tidak dapat diakses",
+          "level": "HIGH",
+          "status": "IN_PROGRESS"
+        },
+        {
+          "type": "RISK",
+          "id": "01a25969-34fc-73c9-b7a5-506a30628323",
+          "title": "Risiko uji minggu 10 (fiktif)",
+          "level": "MEDIUM",
+          "status": "OPEN"
+        }
+      ],
+      "d1Status": "REGISTERED",
+      "projectName": "Implementasi Sistem ERP Cloud Phase 1",
+      "projectCode": "202601",
+      "pmEmployeeId": "01929b4a-5f10-7a22-9d44-3c8f1b2e7a01",
+      "at": "2026-12-09T13:15:33+07:00",
+      "modes": {
+        "F-1": "mock",
+        "D-1": "nyata",
+        "E-5": "nyata"
+      }
+    },
+    "INT-02": {
+      "status": "Lulus",
+      "http": {
+        "pmLain": 403,
+        "tanpaToken": 401,
+        "proyekTidakDikenal": 404,
+        "e5Mati": 503
+      },
+      "codes": {
+        "pmLain": "FORBIDDEN",
+        "tanpaToken": "UNAUTHORIZED",
+        "proyekTidakDikenal": "PROJECT_NOT_FOUND",
+        "e5Mati": "DEPENDENCY_UNAVAILABLE"
+      },
+      "e5MatiMessage": "Layanan E-5 tidak dapat dihubungi; coba lagi nanti",
+      "at": "2026-12-09T13:15:33+07:00",
+      "modes": {
+        "F-1": "mock",
+        "D-1": "nyata",
+        "E-5": "nyata"
+      }
+    },
+    "INT-03": {
+      "status": "Lulus",
+      "e5Delta": {
+        "ditambah": [
+          "01a25969-34fc-73c9-b7a5-506a30628323"
+        ],
+        "dihapus": [],
+        "berubah": []
+      },
+      "d3Delta": {
+        "ditambah": [
+          "01a25969-34fc-73c9-b7a5-506a30628323"
+        ],
+        "dihapus": [],
+        "berubah": []
+      },
+      "before": {
+        "e5": 2,
+        "d3": 2,
+        "at": "2026-12-09T13:05:16+07:00"
+      },
+      "after": {
+        "e5": 3,
+        "d3": 3,
+        "at": "2026-12-09T13:06:57+07:00"
+      },
+      "at": "2026-12-09T13:06:57+07:00",
+      "modes": {
+        "F-1": "mock",
+        "D-1": "nyata",
+        "E-5": "nyata"
+      }
+    },
+    "INT-04": {
+      "status": "Lulus",
+      "http": {
+        "ubah": 200,
+        "kembali": 200,
+        "audit": 200
+      },
+      "requestIds": [
+        "REQ-W10-INT04-b",
+        "REQ-W10-INT04-a"
+      ],
+      "actorId": "01929b4a-83a1-7d55-8b12-9f7c2e4a6b10",
+      "at": "2026-12-09T13:15:33+07:00",
+      "modes": {
+        "F-1": "mock",
+        "D-1": "nyata",
+        "E-5": "nyata"
+      }
+    }
+  },
+  "generatedAt": "2026-12-09T13:15:33+07:00",
+  "d3Url": "http://localhost:3010",
+  "version": "0.7.2",
+  "commit": "aeeb8367a616ae763fb7c9ca8576d43b63510e9a",
+  "modes": {
+    "F-1": "mock",
+    "D-1": "nyata",
+    "E-5": "nyata"
+  },
+  "e5Url": "127.0.0.1:8000",
+  "d1Url": "localhost:3000"
+}

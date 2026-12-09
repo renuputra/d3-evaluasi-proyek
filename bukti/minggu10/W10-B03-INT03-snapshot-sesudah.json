@@ -1,0 +1,59 @@
+{
+  "label": "sesudah",
+  "takenAt": "2026-12-09T13:06:57+07:00",
+  "modes": {
+    "F-1": "mock",
+    "D-1": "nyata",
+    "E-5": "nyata"
+  },
+  "e5Raw": [
+    {
+      "type": "RISK",
+      "id": "55555555-5555-4555-8555-000000000001",
+      "title": "Klien terlambat memberi data uji",
+      "level": "MEDIUM",
+      "status": "OPEN"
+    },
+    {
+      "type": "ISSUE",
+      "id": "55555555-5555-4555-8555-000000000002",
+      "title": "Server uji tidak dapat diakses",
+      "level": "HIGH",
+      "status": "IN_PROGRESS"
+    },
+    {
+      "type": "RISK",
+      "id": "01a25969-34fc-73c9-b7a5-506a30628323",
+      "title": "Risiko uji minggu 10 (fiktif)",
+      "level": "MEDIUM",
+      "status": "OPEN"
+    }
+  ],
+  "d3Report": [
+    {
+      "id": "55555555-5555-4555-8555-000000000001",
+      "title": "Klien terlambat memberi data uji",
+      "level": "MEDIUM",
+      "status": "OPEN",
+      "type": "RISK"
+    },
+    {
+      "id": "01a25969-34fc-73c9-b7a5-506a30628323",
+      "title": "Risiko uji minggu 10 (fiktif)",
+      "level": "MEDIUM",
+      "status": "OPEN",
+      "type": "RISK"
+    },
+    {
+      "id": "55555555-5555-4555-8555-000000000002",
+      "title": "Server uji tidak dapat diakses",
+      "level": "HIGH",
+      "status": "IN_PROGRESS",
+      "type": "ISSUE"
+    }
+  ],
+  "http": {
+    "report": 200,
+    "e5": 200
+  }
+}
